@@ -1,0 +1,8 @@
+<Project>
+  <!-- Build artefacts live outside the repo, per spike RUNBOOK. -->
+  <PropertyGroup>
+    <ArtifactsRoot>C:\dev\tmp\comics\spikes\002-ocr-judge\build\</ArtifactsRoot>
+    <BaseIntermediateOutputPath>$(ArtifactsRoot)obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(ArtifactsRoot)bin\$(MSBuildProjectName)\</BaseOutputPath>
+  </PropertyGroup>
+</Project>
