@@ -2,7 +2,7 @@
 
 Living summary for the user. Updated by the orchestrator after each spike is reviewed. Details per spike in `.planning/spikes/NNN-*/README.md`.
 
-**Status (2026-12-11):** 001-003a done; 003b running. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
+**Status (2026-12-11):** 001-003b done; 003c running. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
 
 ## Context
 - Croatian/Serbian scan pages are tiny (~350-390 x 500-591 px); archival target ~3508 px tall needs ~6-7x upscale. Glyph invention is the main risk.
@@ -14,7 +14,7 @@ Living summary for the user. Updated by the orchestrator after each spike is rev
 | 001 | stack-smoke | VALIDATED | net11 + OpenCvSharp5 5.1 + ORT DirectML 1.24.4 work; DML 7-19x faster than CPU on conv; DML and CUDA ORT packages clash (one native flavour per build) | 2026-12-11 |
 | 002 | ocr-judge | PARTIAL | RapidOcrNet 4.2 works on net11, but OCR *confidence* does not track accuracy (cannot rank upscalers); raw HR scans lose nearly all diacritics (0-2/16 words) | 2026-12-11 |
 | 003a | sr-classical | PARTIAL | Lanczos to archival is OCR-neutral (51.3% vs raw 53.0%); unsharp mask *hurts* (-5 to -10 pts); adding pixels alone gives no legibility gain | 2026-12-11 |
-| 003b | sr-span | PENDING | | |
+| 003b | sr-span | INVALIDATED | Runs fully on DirectML (0.2-0.45 s/page) but HR recall drops to 29.8-39.8% (5/6 pages below raw): invents stroke texture that erases letters | 2026-12-11 |
 | 003c | sr-realesrgan | PENDING | | |
 | 004a | dewarp-classical | PENDING | | |
 | 004b | dewarp-uvdoc | PENDING | | |
@@ -44,3 +44,9 @@ Living summary for the user. Updated by the orchestrator after each spike is rev
     - synthetic false diacritics at or below about 20 (the judge's noise floor)
   - **Sharpening:** drop unsharp mask from the pipeline. On blurry JPEGs it amplifies block and ringing noise, and the OCR reads that as strokes.
   - **Storage:** an archival PNG is about 8.3 MB per page, so an issue is about 400 MB. The archival format needs a decision later (e.g. high-quality JPEG/WebP).
+- **003b:**
+  - **Correction to the explore session:** "PSNR models don't hallucinate" is false on real scans. SPAN erases letters, so it scores the *best* false-diacritic numbers. The invented-glyph check must be recall-based.
+  - **Runtime guard:** SPAN outputs can explode (-13..+24 on a 0-1 range), so any SR stage needs a range guard.
+  - **ONNX export:** the official arch's inplace SiLU silently breaks a naive export. Always check parity on a natural image.
+  - **Weights license:** the code is Apache-2.0, but a third-party card calls the weights research-use only. Treat it as unresolved.
+  - **Product default for now:** Lanczos or linear, plus the QA-05 per-page OCR-regression gate with a Lanczos fallback for any SR model.
