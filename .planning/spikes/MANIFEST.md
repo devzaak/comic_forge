@@ -28,4 +28,4 @@ Prove that a local net11 + OpenCvSharp5 + ONNX Runtime (DirectML/CPU) pipeline o
 | 003b | fidelity-sr-dewarp | sr-span | comparison | SPAN ONNX tiled on DirectML: OCR no worse, no invented glyphs, sharper than 003a | INVALIDATED | sr, onnx |
 | 003c | fidelity-sr-dewarp | sr-realesrgan | comparison | Real-ESRGAN anime_6B ONNX: crispness vs glyph invention vs 003b | INVALIDATED | sr, onnx, gan |
 | 004a | fidelity-sr-dewarp | dewarp-classical | comparison | Panel-border/contour remap in OpenCvSharp straightens frames | PARTIAL | dewarp |
-| 004b | fidelity-sr-dewarp | dewarp-uvdoc | comparison | UVDoc ONNX grid + remap straighter than 004a, no pixel invention | PENDING | dewarp, onnx |
+| 004b | fidelity-sr-dewarp | dewarp-uvdoc | comparison | UVDoc ONNX grid + remap straighter than 004a, no pixel invention | PARTIAL | dewarp, onnx |

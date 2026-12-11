@@ -2,7 +2,7 @@
 
 Living summary for the user. Updated by the orchestrator after each spike is reviewed. Details per spike in `.planning/spikes/NNN-*/README.md`.
 
-**Status (2026-12-11):** 001-004a done; 004b running. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
+**Status (2026-12-11):** all 7 spikes done and reviewed. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
 
 ## Context
 - Croatian/Serbian scan pages are tiny (~350-390 x 500-591 px); archival target ~3508 px tall needs ~6-7x upscale. Glyph invention is the main risk.
@@ -17,7 +17,37 @@ Living summary for the user. Updated by the orchestrator after each spike is rev
 | 003b | sr-span | INVALIDATED | Runs fully on DirectML (0.2-0.45 s/page) but HR recall drops to 29.8-39.8% (5/6 pages below raw): invents stroke texture that erases letters | 2026-12-11 |
 | 003c | sr-realesrgan | INVALIDATED | anime_6B and x4plus draw crisp but wrong letters: HR recall 39.8-44.4%, IT F1 62.8-77.9%, 4-5/6 pages below raw, even blended at alpha 0.3 | 2026-12-11 |
 | 004a | dewarp-classical | PARTIAL | Scans are flat (curl ≤ ~1 src px); real problem is per-half rotation. Per-half deskew from panel borders: skew 0.56°→0.21°, OCR neutral (52.0%), <0.4 s/spread. Curvature model fits noise held-out | 2026-12-11 |
-| 004b | dewarp-uvdoc | PENDING | | |
+| 004b | dewarp-uvdoc | PARTIAL | Runs as one fused DML node (13 ms/page net) but fails 7/8 004a gates on real flat pages: skew 0.62° vs 0.21°, 47/49 pages WORSE, crops content, HR recall 50.4%. Opt-in curled-photo path only | 2026-12-11 |
+
+## Final summary
+
+The spike stack is finished. The table above has each spike's verdict.
+
+### What v1 should build on
+1. **Stack (001):** net11, OpenCvSharp5 and ORT DirectML 1.24.4 work on Windows x64.
+   - Ship one ORT native flavour per build. DirectML is the default, because the DML and CUDA packages overwrite each other's `onnxruntime.dll`.
+   - Keep resampling such as `grid_sample` in OpenCV, outside the ONNX graphs. Done this way, both SR and UVDoc ran as fully fused DML graphs.
+   - Tile to a fixed shape.
+2. **Upscale (003a-c):** Lanczos (or linear) to the profile targets. Do not add unsharp masking.
+   - SPAN and Real-ESRGAN both reduce lettering legibility on real scans (HR recall 30-44%, against 51% for Lanczos).
+   - No learned SR belongs in v1's default path.
+3. **Geometry (004a-b):** deskew each page half from its panel borders, with one Lanczos remap combined with the upscale.
+   - Curl correction (polynomial or UVDoc) is off by default and opt-in only, behind a measured-curl detector and a no-regression gate.
+   - Issue 1's scans are flat. "Not flat" really means per-half rotation.
+4. **QA (002, QA-05):** OCR confidence cannot judge quality.
+   - Use PP-OCRv6-medium word recall against git-ignored hand GT pages, plus a synthetic false-diacritic noise floor (about 20).
+   - Run per-page regression checks with a fallback to the classical path.
+
+### What this changes in planning (for your confirmation; see Decisions)
+- **INF-06 re-scope:** "fidelity-first adaptive SR" becomes Lanczos, with learned SR as an optional, per-page-gated stage.
+- **Expectations for poor scans:** pixel upscaling cannot recover legibility. The 350-px-wide HR scans stay soft whatever the upscaler. HybridComposite (Italian master art plus Croatian lettering) is the realistic quality path for them, so consider raising Phase 5's priority.
+- **VIS-06:** per-half border deskew plus crop and centering. Dewarp is deferred to an opt-in path.
+- **QA-05:** reworded around GT/OCR recall, not confidence.
+- **FND-02 / INF-01:** one ORT native flavour per build.
+- **Storage:** an archival PNG is about 8.3 MB per page, roughly 400 MB per issue. Choose the archival encoding during Phase 1/3 planning.
+
+### Suggested next step
+Confirm the decisions above, then apply them to REQUIREMENTS.md and ROADMAP.md. After that, run `/gsd-discuss-phase 1`.
 
 ## Decisions needed from you
 
@@ -68,3 +98,8 @@ Living summary for the user. Updated by the orchestrator after each spike is rev
   - **Crop and centering:** use the content-ink extent unioned with the border box.
   - **Scoring rule:** always score dewarp held-out, because in-sample flatters it about 3x. QA re-detection on resampled pages needs a resample control.
   - **Next:** 004b UVDoc can only win on curled pages, so it must use synthetic curl or a photographed page.
+- **004b:**
+  - **DML:** UVDoc runs as one fused DML node once `grid_sample` is kept out of the graph, so 001's risk is resolved.
+  - **Behaviour:** UVDoc acts largely as a page-crop model. On flat scans it distorts the page, crops content and leaves 0.6-0.8° of residual rotation.
+  - **OCR:** a 25% geometric gain on strong synthetic curl did not show up in OCR.
+  - **Keep only as an opt-in curled-photo path**, which needs real curled photos to justify it. Recheck the Doc3D data terms before shipping the weights.
