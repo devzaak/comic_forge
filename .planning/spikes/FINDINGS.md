@@ -2,7 +2,7 @@
 
 Living summary for the user. Updated by the orchestrator after each spike is reviewed. Details per spike in `.planning/spikes/NNN-*/README.md`.
 
-**Status (2026-12-11):** round 1 (001-004b) done. Round 2 `text-legibility` (005a-c) running. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
+**Status (2026-12-11):** round 1 (001-004b) done. Round 2 `text-legibility`: 005a done; 005b running. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
 
 ## Context
 - Croatian/Serbian scan pages are tiny (~350-390 x 500-591 px); archival target ~3508 px tall needs ~6-7x upscale. Glyph invention is the main risk.
@@ -107,3 +107,24 @@ Confirm the decisions above, then apply them to REQUIREMENTS.md and ROADMAP.md. 
 ## Round 2: text-legibility (005a-c)
 
 The question for this round: pixel upscaling cannot recover the lettering, so can a local pipeline *read* the text and make it legible, the way Gemini did? 005a covers readers, 005b segment-wise enhancement, and 005c re-lettering.
+
+| Spike | Verdict | Finding |
+|---|---|---|
+| 005a ocr-readers | **VALIDATED** | Local VLMs via Ollama read the HR lettering at **86-87% word recall, 63-71/84 diacritics**, against PP-OCRv6m at 53% / 12. Best: `qwen3.5:9b` + diacritic-only dictionary (86.9%, CER 6.4%, ~7 s/page). Most faithful: 3-reader fusion with image grounding (diacritics 71/84, fewest invented words, ~46 s/page). |
+
+- **005a notes:**
+  - **The diacritic "source limit" from 002 was the reader, not the pixels.** A language-aware VLM plus a dictionary recovers most carons.
+  - **General VLMs beat document-OCR models** (GLM-OCR, DeepSeek-OCR, MiniCPM) by 15-60 points.
+  - **Correction:**
+    - A diacritic-only dictionary (Hunspell sr/hr/bs plus a frequency list) fixes +94 to +117 words and breaks **0**.
+    - Free-text LLM correction breaks correct words, so it is harmful.
+  - **Product path, no Python:**
+    - Ollama over `HttpClient` `/api/chat`, with models under `ModelsDirectory` via `OLLAMA_MODELS`.
+    - `WeCantSpell.Hunspell` (MIT) for the dictionary pass.
+    - A quality mode that runs fusion.
+    - The 48 GB Mac is the same API over the LAN (research in `005a-ocr-readers/RESEARCH.md`): Qwen3.6-35B-A3B fits at about 5-10 s/page. 72B does not fit with headroom.
+  - **Open:** the big 27-35B offloaded runs are still running. Re-score them with `bake.py score` when `run_big.log` shows `ALLDONE`. The expected gain is +2-5 points.
+  - **Planning impact:**
+    - This reader pipeline is the input for re-lettering (005c) and for translation (Phase 6).
+    - It suggests a reading/OCR stage much earlier than Phase 6.
+    - The QA-05 judge stays PP-OCR (cheap) or moves to the VLM.
