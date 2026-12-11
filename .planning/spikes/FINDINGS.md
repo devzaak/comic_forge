@@ -2,7 +2,7 @@
 
 Living summary for the user. Updated by the orchestrator after each spike is reviewed. Details per spike in `.planning/spikes/NNN-*/README.md`.
 
-**Status (2026-12-11):** 001-003c done; 004a running. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
+**Status (2026-12-11):** 001-004a done; 004b running. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
 
 ## Context
 - Croatian/Serbian scan pages are tiny (~350-390 x 500-591 px); archival target ~3508 px tall needs ~6-7x upscale. Glyph invention is the main risk.
@@ -16,7 +16,7 @@ Living summary for the user. Updated by the orchestrator after each spike is rev
 | 003a | sr-classical | PARTIAL | Lanczos to archival is OCR-neutral (51.3% vs raw 53.0%); unsharp mask *hurts* (-5 to -10 pts); adding pixels alone gives no legibility gain | 2026-12-11 |
 | 003b | sr-span | INVALIDATED | Runs fully on DirectML (0.2-0.45 s/page) but HR recall drops to 29.8-39.8% (5/6 pages below raw): invents stroke texture that erases letters | 2026-12-11 |
 | 003c | sr-realesrgan | INVALIDATED | anime_6B and x4plus draw crisp but wrong letters: HR recall 39.8-44.4%, IT F1 62.8-77.9%, 4-5/6 pages below raw, even blended at alpha 0.3 | 2026-12-11 |
-| 004a | dewarp-classical | PENDING | | |
+| 004a | dewarp-classical | PARTIAL | Scans are flat (curl ≤ ~1 src px); real problem is per-half rotation. Per-half deskew from panel borders: skew 0.56°→0.21°, OCR neutral (52.0%), <0.4 s/spread. Curvature model fits noise held-out | 2026-12-11 |
 | 004b | dewarp-uvdoc | PENDING | | |
 
 ## Decisions needed from you
@@ -61,3 +61,10 @@ Living summary for the user. Updated by the orchestrator after each spike is rev
     - a text-aware SR model
     - HybridComposite (Italian art plus Croatian lettering) as the main quality path for poor scans
   - **Real-ESRGAN license:** BSD-3 (code). No separate weight license is stated.
+- **004a:**
+  - **Pain #3 ("not flat") in issue 1 is rotation, not curl.** The two halves of a spread differ by up to 1.7°, so v1 VIS-06 should deskew each page half from its panel borders, with one Lanczos remap combined with the upscale.
+  - **Curvature terms are off by default.** Enable them only behind a held-out straightness gate.
+  - **Pages with fewer than 2 borders per direction** (covers, title pages) get rotation-only treatment or none.
+  - **Crop and centering:** use the content-ink extent unioned with the border box.
+  - **Scoring rule:** always score dewarp held-out, because in-sample flatters it about 3x. QA re-detection on resampled pages needs a resample control.
+  - **Next:** 004b UVDoc can only win on curled pages, so it must use synthetic curl or a photographed page.
