@@ -18,6 +18,14 @@ Prove that a local net11 + OpenCvSharp5 + ONNX Runtime (DirectML/CPU) pipeline o
 - Italian master: `001 - L.Alba.Dei.Morti.Viventi` (.cbr + unpacked), 97 jpg, ~1100-1165 x 1600-1652 px singles (cover 381x500), names like `01b.JPG`, `02 b.jpg` (irregular numbering).
 - Toolchain: .NET SDK 11.0.101, Python 3.12 (no torch yet), RTX 4080 Laptop 12 GB.
 
+### text-legibility
+Since pixel SR cannot recover the lettering (003a-c), find the best local way to *read* the lettering and make it legible: stronger local OCR/VLM readers, language-aware correction, segment-wise processing (text regions vs art), OCR before upscale, text-specific enhancement (contrast, binarisation, line tracing/vectorisation), and Gemini-style re-lettering (read text, clean balloon, re-typeset).
+
+**Requirements:**
+- 100% local, fits RTX 4080 Laptop 12 GB; Python allowed in spikes, product path must be reachable from .NET (ONNX, Ollama, or a sidecar noted as a cost)
+- Judge = shared SrJudge GT (6 HR pages / 540 words, git-ignored) plus diacritic recall; character error rate where useful
+- Same data, runbook and no-commit rules as fidelity-sr-dewarp
+
 ## Spikes
 
 | # | Idea | Name | Type | Validates | Verdict | Tags |
@@ -29,3 +37,6 @@ Prove that a local net11 + OpenCvSharp5 + ONNX Runtime (DirectML/CPU) pipeline o
 | 003c | fidelity-sr-dewarp | sr-realesrgan | comparison | Real-ESRGAN anime_6B ONNX: crispness vs glyph invention vs 003b | INVALIDATED | sr, onnx, gan |
 | 004a | fidelity-sr-dewarp | dewarp-classical | comparison | Panel-border/contour remap in OpenCvSharp straightens frames | PARTIAL | dewarp |
 | 004b | fidelity-sr-dewarp | dewarp-uvdoc | comparison | UVDoc ONNX grid + remap straighter than 004a, no pixel invention | PARTIAL | dewarp, onnx |
+| 005a | text-legibility | ocr-readers | comparison | Deep research + bake-off of local OCR/VLM readers (PP-OCRv6 baseline, Surya, Florence-2, GOT-OCR2, Qwen-VL / MiniCPM-V / Gemma via Ollama, PaddleOCR-VL, etc.) on raw HR pages, with and without LLM/dictionary diacritic correction: who reads Croatian lettering best, at what cost | PENDING | ocr, vlm, research |
+| 005b | text-legibility | segment-enhance | comparison | Segment text regions vs art; text-specific enhancement (contrast, binarisation, text SR, line tracing / vectorisation) and OCR-before-upscale; does any make lettering more legible than Lanczos without inventing glyphs | PENDING | text, sr, vector |
+| 005c | text-legibility | relettering | comparison | Gemini-style: best reader from 005a, clean balloons (inpaint/fill), re-typeset in a comic font matched to size; readability vs fidelity to the original hand lettering | PENDING | text, typeset |

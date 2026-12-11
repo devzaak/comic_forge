@@ -2,7 +2,7 @@
 
 Living summary for the user. Updated by the orchestrator after each spike is reviewed. Details per spike in `.planning/spikes/NNN-*/README.md`.
 
-**Status (2026-12-11):** all 7 spikes done and reviewed. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
+**Status (2026-12-11):** round 1 (001-004b) done. Round 2 `text-legibility` (005a-c) running. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
 
 ## Context
 - Croatian/Serbian scan pages are tiny (~350-390 x 500-591 px); archival target ~3508 px tall needs ~6-7x upscale. Glyph invention is the main risk.
@@ -103,3 +103,7 @@ Confirm the decisions above, then apply them to REQUIREMENTS.md and ROADMAP.md. 
   - **Behaviour:** UVDoc acts largely as a page-crop model. On flat scans it distorts the page, crops content and leaves 0.6-0.8° of residual rotation.
   - **OCR:** a 25% geometric gain on strong synthetic curl did not show up in OCR.
   - **Keep only as an opt-in curled-photo path**, which needs real curled photos to justify it. Recheck the Doc3D data terms before shipping the weights.
+
+## Round 2: text-legibility (005a-c)
+
+The question for this round: pixel upscaling cannot recover the lettering, so can a local pipeline *read* the text and make it legible, the way Gemini did? 005a covers readers, 005b segment-wise enhancement, and 005c re-lettering.
