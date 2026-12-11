@@ -1,0 +1,43 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Node / TypeScript
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ML / data artifacts
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.safetensors
+data/raw/
+runs/
+wandb/
+
+# Env
+.env
+.env.*
+*.log
