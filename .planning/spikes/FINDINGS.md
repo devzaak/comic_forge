@@ -2,7 +2,7 @@
 
 Living summary for the user. Updated by the orchestrator after each spike is reviewed. Details per spike in `.planning/spikes/NNN-*/README.md`.
 
-**Status (2026-12-11):** 001-003b done; 003c running. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
+**Status (2026-12-11):** 001-003c done; 004a running. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
 
 ## Context
 - Croatian/Serbian scan pages are tiny (~350-390 x 500-591 px); archival target ~3508 px tall needs ~6-7x upscale. Glyph invention is the main risk.
@@ -15,11 +15,13 @@ Living summary for the user. Updated by the orchestrator after each spike is rev
 | 002 | ocr-judge | PARTIAL | RapidOcrNet 4.2 works on net11, but OCR *confidence* does not track accuracy (cannot rank upscalers); raw HR scans lose nearly all diacritics (0-2/16 words) | 2026-12-11 |
 | 003a | sr-classical | PARTIAL | Lanczos to archival is OCR-neutral (51.3% vs raw 53.0%); unsharp mask *hurts* (-5 to -10 pts); adding pixels alone gives no legibility gain | 2026-12-11 |
 | 003b | sr-span | INVALIDATED | Runs fully on DirectML (0.2-0.45 s/page) but HR recall drops to 29.8-39.8% (5/6 pages below raw): invents stroke texture that erases letters | 2026-12-11 |
-| 003c | sr-realesrgan | PENDING | | |
+| 003c | sr-realesrgan | INVALIDATED | anime_6B and x4plus draw crisp but wrong letters: HR recall 39.8-44.4%, IT F1 62.8-77.9%, 4-5/6 pages below raw, even blended at alpha 0.3 | 2026-12-11 |
 | 004a | dewarp-classical | PENDING | | |
 | 004b | dewarp-uvdoc | PENDING | | |
 
 ## Decisions needed from you
+
+- **INF-06 re-scope (non-blocking):** 003a-c show that learned SR hurts lettering on these scans. Proposal: v1 uses Lanczos, learned SR becomes an optional per-page gated stage, and HybridComposite gains priority. Confirm before Phase 3 planning.
 - **QA-05 rework (non-blocking):** spike 002 shows OCR confidence cannot detect legibility loss. Proposal: QA-05 compares raw vs restored with a *disagreement* check (word diff between two OCR models / raw vs restored text), and the real metric becomes word recall against a small hand-transcribed local GT set (5+ pages, git-ignored). Confirm when you review.
 
 ## Orchestrator notes
@@ -50,3 +52,12 @@ Living summary for the user. Updated by the orchestrator after each spike is rev
   - **ONNX export:** the official arch's inplace SiLU silently breaks a naive export. Always check parity on a natural image.
   - **Weights license:** the code is Apache-2.0, but a third-party card calls the weights research-use only. Treat it as unresolved.
   - **Product default for now:** Lanczos or linear, plus the QA-05 per-page OCR-regression gate with a Lanczos fallback for any SR model.
+- **003c:**
+  - **SR conclusion (003a-c):** no off-the-shelf learned SR model tested is fit for lettering.
+    - v1 SR default: Lanczos or linear.
+    - INF-06 "adaptive SR" should be re-scoped: the learned-SR stage is optional and gated per page by QA-05, with a Lanczos fallback.
+  - **Later-phase ideas, untested:**
+    - learned SR on the art only, with lettering masked to Lanczos
+    - a text-aware SR model
+    - HybridComposite (Italian art plus Croatian lettering) as the main quality path for poor scans
+  - **Real-ESRGAN license:** BSD-3 (code). No separate weight license is stated.

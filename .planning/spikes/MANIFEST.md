@@ -26,6 +26,6 @@ Prove that a local net11 + OpenCvSharp5 + ONNX Runtime (DirectML/CPU) pipeline o
 | 002 | fidelity-sr-dewarp | ocr-judge | standard | Given RapidOcrNet ONNX on net11, when reading a raw scan crop, then it returns text + confidence for Č Ć Ž Š Đ | PARTIAL | ocr, qa |
 | 003a | fidelity-sr-dewarp | sr-classical | comparison | Lanczos + unsharp to target: OCR no worse; timing | PARTIAL | sr |
 | 003b | fidelity-sr-dewarp | sr-span | comparison | SPAN ONNX tiled on DirectML: OCR no worse, no invented glyphs, sharper than 003a | INVALIDATED | sr, onnx |
-| 003c | fidelity-sr-dewarp | sr-realesrgan | comparison | Real-ESRGAN anime_6B ONNX: crispness vs glyph invention vs 003b | PENDING | sr, onnx, gan |
+| 003c | fidelity-sr-dewarp | sr-realesrgan | comparison | Real-ESRGAN anime_6B ONNX: crispness vs glyph invention vs 003b | INVALIDATED | sr, onnx, gan |
 | 004a | fidelity-sr-dewarp | dewarp-classical | comparison | Panel-border/contour remap in OpenCvSharp straightens frames | PENDING | dewarp |
 | 004b | fidelity-sr-dewarp | dewarp-uvdoc | comparison | UVDoc ONNX grid + remap straighter than 004a, no pixel invention | PENDING | dewarp, onnx |
