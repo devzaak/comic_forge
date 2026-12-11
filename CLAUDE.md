@@ -1,7 +1,9 @@
 # ComicForge (.NET Local Comic Restoration & Translation)
 
 ## Stack & Commands
-- Runtime: .NET 8/9/10 (C#), **Avalonia UI** (desktop UI), `OpenCvSharp4` / `OpenCvSharp5` (with platform runtime packages), `SharpCompress` (CBR/CBZ/ZIP/RAR), `Microsoft.ML.OnnxRuntime` (CoreML / DirectML / CUDA / CPU), local OCR & local LLM/VLM (Ollama / ONNX).
+- Runtime: `net11.0` (C#, pin SDK 11 via `global.json`), **Avalonia UI** (desktop UI), `OpenCvSharp5` (+ `win-x64` runtime package), `SharpCompress` (read CBR/CBZ/ZIP/RAR, write CBZ), `Microsoft.ML.OnnxRuntime` (DirectML / CUDA / CPU), local OCR & local LLM/VLM (Ollama / ONNX).
+- Platform: Windows x64 only for now. Keep Core/Vision/Inference free of Windows-only APIs; macOS/arm64/CoreML are deferred to Phase 8.
+- Output: `.cbz` only. `.cbr` is input-only (RAR writing is proprietary).
 - Build: `dotnet build ComicForge.sln`
 - Test: `dotnet test ComicForge.sln`
 - CLI run: `dotnet run --project src/ComicForge.Cli -- restore --input-list <list.json> --batch-size 5 --out <dir> --format cbz`
@@ -13,9 +15,14 @@
 - Store downloaded models strictly under the user-configured `ModelsDirectory` and keep temporary tile/staging files isolated under `TempDirectory` so cleanup and uninstall leave no orphaned data.
 - Every public pipeline stage must accept a `CancellationToken` and expose deterministic diagnostic/QA metrics.
 - Every behavior change to vision/inference/translation/UI/archives/storage must include an automated test or fixture-based verification command before marking done.
-- Do not put full specs inside `CLAUDE.md`; read files in `docs/` on demand when planning or implementing a phase.
+- Do not put full specs inside `CLAUDE.md`; read `.planning/` and `docs/` on demand when planning or implementing a phase.
+- Never commit copyrighted comic scans. Committed fixtures are synthetic or public-domain; real scans live at the git-ignored `COMICFORGE_FIXTURES` path and tests needing them skip when absent.
 
-## Reference Docs
+## Planning (source of truth)
+- `.planning/PROJECT.md` (locked decisions DEC-001..006), `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md`, `.planning/STATE.md`.
+- Where `docs/` conflicts with `.planning/` (e.g. .NET 8/9/10, `.cbr` output, macOS-first milestones, old phase order), `.planning/` wins.
+
+## Reference Docs (background; partly superseded by `.planning/`)
 - Project plan & architecture: `docs/01-project-plan.md`
 - Feature specifications: `docs/02-feature-set.md`
 - Phased roadmap: `docs/03-roadmap.md`
