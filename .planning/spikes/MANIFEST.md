@@ -1,0 +1,31 @@
+# Spike Manifest
+
+## Ideas
+
+### fidelity-sr-dewarp
+Prove that a local net11 + OpenCvSharp5 + ONNX Runtime (DirectML/CPU) pipeline on Windows x64 can upscale and dewarp very low-resolution Croatian/Serbian Dylan Dog scans without inventing glyphs, measured by a local OCR judge, and compare SPAN vs Real-ESRGAN anime_6B vs classical upscale, and UVDoc vs classical dewarp.
+
+**Requirements:**
+- Fidelity wins over crispness: no invented glyphs; OCR must not regress vs raw (QA-05)
+- Upscale factor chosen per page from measured source size vs profile target (INF-06)
+- Archival target ~A4 at 300 dpi (~2480x3508); ipad = iPad Pro 13"; kindle = Paperwhite (INF-07)
+- Real scans are read-only at `C:\dev\tmp\comics\Dylan Dog Episode 1`; all spike outputs, temp files and model downloads go under `C:\dev\tmp\comics\` (user-authorised). Never commit scans or outputs.
+- Each comparison spike ships an HTML side-by-side viewer (zoomed crops + OCR text/confidence + time/page) for human judgement
+- Build order agreed: 001, 002, 003a-c, 004a-b
+
+**Test data inventory (2026-12-11):**
+- Croatian/Serbian (bad scan): `Dylan Dog - ZS 1 - Doktor Ksabaras (1987)` (.cbz + unpacked), 50 jpg, ~350-390 x 500-591 px, aspect 0.66-1.52 (includes 2-page spreads). Reaching archival 3508 px tall needs ~6-7x upscale.
+- Italian master: `001 - L.Alba.Dei.Morti.Viventi` (.cbr + unpacked), 97 jpg, ~1100-1165 x 1600-1652 px singles (cover 381x500), names like `01b.JPG`, `02 b.jpg` (irregular numbering).
+- Toolchain: .NET SDK 11.0.101, Python 3.12 (no torch yet), RTX 4080 Laptop 12 GB.
+
+## Spikes
+
+| # | Idea | Name | Type | Validates | Verdict | Tags |
+|---|------|------|------|-----------|---------|------|
+| 001 | fidelity-sr-dewarp | stack-smoke | standard | Given net11 + OpenCvSharp5 win-x64 + ORT DirectML, when a console app loads an image and runs a tiny ONNX model, then it runs on GPU with CPU fallback | PENDING | stack, onnx, directml |
+| 002 | fidelity-sr-dewarp | ocr-judge | standard | Given RapidOcrNet ONNX on net11, when reading a raw scan crop, then it returns text + confidence for Č Ć Ž Š Đ | PENDING | ocr, qa |
+| 003a | fidelity-sr-dewarp | sr-classical | comparison | Lanczos + unsharp to target: OCR no worse; timing | PENDING | sr |
+| 003b | fidelity-sr-dewarp | sr-span | comparison | SPAN ONNX tiled on DirectML: OCR no worse, no invented glyphs, sharper than 003a | PENDING | sr, onnx |
+| 003c | fidelity-sr-dewarp | sr-realesrgan | comparison | Real-ESRGAN anime_6B ONNX: crispness vs glyph invention vs 003b | PENDING | sr, onnx, gan |
+| 004a | fidelity-sr-dewarp | dewarp-classical | comparison | Panel-border/contour remap in OpenCvSharp straightens frames | PENDING | dewarp |
+| 004b | fidelity-sr-dewarp | dewarp-uvdoc | comparison | UVDoc ONNX grid + remap straighter than 004a, no pixel invention | PENDING | dewarp, onnx |
