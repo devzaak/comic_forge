@@ -45,6 +45,7 @@ Each maps to exactly one roadmap phase (Traceability below). Phases 1-7 target W
 - [ ] **VIS-03**: Page skew is estimated and corrected (clamped to a configured maximum, docs/08 suggests +-5..8 degrees) with edge-tone fill; angle error on synthetic fixtures is within a threshold TBD at Phase 1 planning
 - [ ] **VIS-04**: Outer borders are cropped with safety padding so panel frames, captions and SFX are never clipped (frame containment verified on fixtures); a crop that would touch ink expands the margin and records a QA warning
 - [ ] **VIS-05**: Uneven paper lighting and spine shadows are flattened and levels applied without destroying fine ink strokes (the non-ONNX DirectRestore baseline), measured by MET-01
+- [ ] **VIS-06**: Non-flat (curled/warped) pages are dewarped, not just deskewed: a classical OpenCV baseline (panel-border and/or text-line based remap) straightens curved panel frames; residual frame curvature on synthetic warped fixtures is within a threshold TBD at Phase 1 planning; low-confidence dewarp is skipped and flagged `DewarpSkipped` (neural UVDoc-style dewarp is evaluated by the SR/dewarp spike)
 
 ### Queue, CLI and Input List
 
@@ -60,6 +61,7 @@ Each maps to exactly one roadmap phase (Traceability below). Phases 1-7 target W
 - [ ] **QA-02**: All QA thresholds are config values with documented defaults (no hard-coded magic numbers) and are recorded in the report so a run is reproducible
 - [ ] **QA-03**: An issue is marked `Flagged` when its flagged-page ratio exceeds the configured threshold; the agreed v1 threshold value (DEC-006) is recorded in docs and the default config
 - [ ] **QA-04**: Each batch records timing, peak memory and failure/fallback rate so before/after comparisons can drive threshold tuning (docs/05 protocol); results are logged in the progression log
+- [ ] **QA-05**: OCR non-regression gate: a QA-only local OCR pass (RapidOcrNet/PaddleOCR ONNX, brought forward from Phase 6) compares raw vs restored text regions; any page where OCR confidence or recognised character count drops beyond a threshold TBD is flagged `LegibilityRegression`
 
 ### Quality Metric Proxies
 
@@ -75,8 +77,10 @@ Replace subjective exit criteria with measurable proxies. Table of metrics below
 - [ ] **INF-01**: ONNX Runtime EP selection supports `Auto`, `DirectML`, `CUDA`, `CPU` (CoreML: XPL-03); `Auto` picks the best available and falls back to CPU automatically; the chosen EP and any fallback are recorded in diagnostics
 - [ ] **INF-02**: Full-page restoration runs in overlapping tiles with seam blending so peak RAM/VRAM stays bounded on large pages (measured on a large synthetic page); seam artifacts are within the MET-02 threshold
 - [ ] **INF-03**: `InferenceSession` instances are reused across pages in a batch; a `MaxConcurrentInference` semaphore (default 1 on <=16 GB machines) is configurable
-- [ ] **INF-04**: A local ONNX halftone/speckle-removal model reduces newsprint halftone patterns on synthetic fixtures (MET-02) while preserving ink strokes
+- [ ] **INF-04**: (Secondary; user pain ranking puts halftone below resolution, legibility, warp and blur) A local ONNX halftone/speckle-removal model reduces newsprint halftone patterns on synthetic fixtures (MET-02) while preserving ink strokes; optional per issue
 - [ ] **INF-05**: Device profiles `archival`, `ipad`, `kindle` produce distinct, verified outputs: `archival` preserves detail with minimal clipping, `ipad` keeps subtle grays, `kindle` avoids muddy gray blocks while keeping small Serbian/Croatian/Italian glyphs intact
+- [ ] **INF-06**: (Core of Phase 3) Fidelity-first super-resolution + deblur: the upscale factor is chosen per page from measured source resolution vs the active profile's target size (scan sizes vary widely); models favour fidelity over crispness (PSNR-type such as SPAN preferred over GAN; no invented glyphs); a page whose lettering would be altered falls back to the conservative path
+- [ ] **INF-07**: Profile target sizes: `archival` is the largest output, sized to about A4 at 300 dpi (~2480x3508 px per page) so it views well on a 4K screen and covers the other profiles; `ipad` targets iPad Pro 13-inch (2752x2064 class); `kindle` targets Kindle Paperwhite (300 ppi, ~1264x1680 class). Exact device generations confirmed at Phase 3 planning
 
 ### Model Management
 
@@ -209,6 +213,7 @@ Deferred beyond the current roadmap (Phase 8 items above may also move here).
 | VIS-03 | Phase 1 | Pending |
 | VIS-04 | Phase 1 | Pending |
 | VIS-05 | Phase 1 | Pending |
+| VIS-06 | Phase 1 | Pending |
 | QUE-01 | Phase 1 | Pending |
 | QUE-02 | Phase 1 | Pending |
 | QUE-03 | Phase 1 | Pending |
@@ -226,6 +231,9 @@ Deferred beyond the current roadmap (Phase 8 items above may also move here).
 | INF-03 | Phase 3 | Pending |
 | INF-04 | Phase 3 | Pending |
 | INF-05 | Phase 3 | Pending |
+| INF-06 | Phase 3 | Pending |
+| INF-07 | Phase 3 | Pending |
+| QA-05 | Phase 3 | Pending |
 | MOD-01 | Phase 3 | Pending |
 | MOD-02 | Phase 3 | Pending |
 | MOD-03 | Phase 3 | Pending |
@@ -266,7 +274,7 @@ Deferred beyond the current roadmap (Phase 8 items above may also move here).
 | XPL-06 | Phase 8 | Deferred |
 
 **Coverage:**
-- v1 requirements: 77 total (71 active in Phases 1-7, 6 deferred in Phase 8)
+- v1 requirements: 81 total (75 active in Phases 1-7, 6 deferred in Phase 8)
 - Mapped to phases: 77
 - Unmapped: 0
 
@@ -275,7 +283,7 @@ Deferred beyond the current roadmap (Phase 8 items above may also move here).
 | Intel requirement | Covered by |
 |-------------------|------------|
 | REQ-input-list-batch-ingestion (F1) | QUE-01..04, XCUT-01, ARCH-01, VIS-01..04 |
-| REQ-direct-restore (F2) | VIS-05, INF-04, INF-05 |
+| REQ-direct-restore (F2) | VIS-05, VIS-06, INF-04..07, QA-05 |
 | REQ-hybrid-composite (F3) | HYB-01..05 |
 | REQ-local-ocr-translation (F4) | TRN-01..07 |
 | REQ-output-packaging-qa (F5) | ARCH-02, ARCH-03, QA-01 |
@@ -289,4 +297,4 @@ Deferred beyond the current roadmap (Phase 8 items above may also move here).
 
 ---
 *Requirements defined: 2026-12-11*
-*Last updated: 2026-12-11 after roadmap creation (DEC-001..006 applied; Windows x64 scope change applied)*
+*Last updated: 2026-12-11 after explore session (restoration priorities: VIS-06, INF-06, INF-07, QA-05 added; INF-04 secondary)*

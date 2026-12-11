@@ -41,7 +41,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 ### Phase 1: Core Engine
 **Goal**: A user can run a bounded batch from an input list through the CLI and get valid `.cbz` files restored to a DirectRestore baseline, with a recorded Windows x64 stack check, safe storage, a resumable queue and QA flags.
 **Depends on**: Nothing (first phase)
-**Requirements**: FND-01, FND-02, FND-03, XCUT-01, XCUT-02, XCUT-03, XCUT-04, XCUT-05, XCUT-06, XCUT-07, STOR-01, STOR-02, STOR-03, STOR-04, ARCH-01, ARCH-02, ARCH-03, VIS-01, VIS-02, VIS-03, VIS-04, VIS-05, QUE-01, QUE-02, QUE-03, QUE-04, CLI-01, QA-01, QA-02, MET-01
+**Requirements**: FND-01, FND-02, FND-03, XCUT-01, XCUT-02, XCUT-03, XCUT-04, XCUT-05, XCUT-06, XCUT-07, STOR-01, STOR-02, STOR-03, STOR-04, ARCH-01, ARCH-02, ARCH-03, VIS-01, VIS-02, VIS-03, VIS-04, VIS-05, VIS-06, QUE-01, QUE-02, QUE-03, QUE-04, CLI-01, QA-01, QA-02, MET-01
 **Success Criteria** (what must be TRUE):
   1. A committed stack-check report shows, on Windows x64 with net11.0, that the OpenCvSharp5 `win-x64` runtime runs image read/rotate and ORB/AKAZE + homography, and that ONNX Runtime runs a trivial model on CPU (plus DirectML/CUDA where hardware exists, unavailable EPs recorded not failed), including how the DirectML and CUDA packages coexist; any blocking failure was escalated to the user.
   2. Running `restore --input-list list.json --batch-size 5 --out out --format cbz` over synthetic items (a `.cbz`, a `.cbr` and a loose folder) yields one valid `.cbz` per item (pages in reading order, `ComicInfo.xml` present, opens in a standard reader) while the input files stay byte-identical; `--batch-size 0`, `--batch-size 11` and `--format cbr` are rejected with clear errors; a 12-item list processes only one bounded batch per invocation.
@@ -65,10 +65,10 @@ Decimal phases appear between their surrounding integers in numeric order.
 ### Phase 3: ONNX Restoration, Models & Device Profiles
 **Goal**: Restoration uses local ONNX models with verified downloads and tiled inference, and the user can produce distinct archival, iPad and Kindle outputs.
 **Depends on**: Phase 1, Phase 2
-**Requirements**: INF-01, INF-02, INF-03, INF-04, INF-05, MOD-01, MOD-02, MOD-03, MOD-04, UI-05, MET-02
+**Requirements**: INF-01, INF-02, INF-03, INF-04, INF-05, INF-06, INF-07, QA-05, MOD-01, MOD-02, MOD-03, MOD-04, UI-05, MET-02
 **Success Criteria** (what must be TRUE):
   1. User downloads a model from the manager (UI and CLI); it lands in `<ModelsDirectory>/<id>/<version>/` with an `.installed.json` receipt, a wrong-hash download is rejected and removed, and the user can move `ModelsDirectory` (e.g. to an external drive), see each model's SPDX license and delete one or all models.
-  2. The ONNX halftone model measurably reduces newsprint halftone on synthetic fixtures while preserving ink strokes (MET-02 thresholds fixed at planning); a very large page runs in overlapping tiles with bounded peak memory and no visible seams.
+  2. Fidelity-first super-resolution + deblur upscales each page to its profile target with no invented glyphs and no OCR regression (QA-05); halftone removal is secondary and optional. A very large page runs in overlapping tiles with bounded peak memory and no visible seams (thresholds fixed at planning).
   3. Execution provider `Auto` picks the best available of DirectML, CUDA and CPU and falls back to CPU automatically with the fallback recorded in diagnostics; the user can force an EP in the UI, and CoreML is not offered.
   4. User selects `archival`, `ipad` or `kindle` and gets three distinct outputs: iPad keeps subtle grays, Kindle avoids muddy gray blocks and keeps small Serbian/Croatian/Italian glyphs, archival preserves detail with minimal clipping.
   5. A tag-based Ollama manifest entry validates without `downloadUrls`/`sha256`, while any non-Ollama entry missing them is rejected.
