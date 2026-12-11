@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- RapidOcrNet pulls the CPU onnxruntime.dll; that is why the judge is its own process (an SR app on DirectML cannot load it, spike 001/002). -->
+    <PackageReference Include="RapidOcrNet" Version="4.2.0" />
+    <PackageReference Include="OpenCvSharp5" Version="5.1.0.20261125" />
+    <PackageReference Include="OpenCvSharp5.runtime.win" Version="5.1.0.20261125" />
+    <!-- Same synthetic Croatian lettering as spike 002, so numbers stay comparable. -->
+    <Compile Include="..\..\002-ocr-judge\Synth.cs" Link="Synth.cs" />
+  </ItemGroup>
+</Project>
