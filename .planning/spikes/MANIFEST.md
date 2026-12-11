@@ -22,7 +22,8 @@ Prove that a local net11 + OpenCvSharp5 + ONNX Runtime (DirectML/CPU) pipeline o
 Since pixel SR cannot recover the lettering (003a-c), find the best local way to *read* the lettering and make it legible: stronger local OCR/VLM readers, language-aware correction, segment-wise processing (text regions vs art), OCR before upscale, text-specific enhancement (contrast, binarisation, line tracing/vectorisation), and Gemini-style re-lettering (read text, clean balloon, re-typeset).
 
 **Requirements:**
-- 100% local, fits RTX 4080 Laptop 12 GB; Python allowed in spikes, product path must be reachable from .NET (ONNX, Ollama, or a sidecar noted as a cost)
+- **Quality over speed (user, 2026-12-12):** minutes to tens of minutes per page are acceptable; never trade output quality for speed. Rank candidates by quality, report time only as a cost.
+- 100% local, fits RTX 4080 Laptop 12 GB (benchmarked); a 48 GB Apple Silicon Mac on the LAN is a research-only option for bigger models; Python allowed in spikes, product path must be reachable from .NET (ONNX, Ollama, or a sidecar noted as a cost)
 - Judge = shared SrJudge GT (6 HR pages / 540 words, git-ignored) plus diacritic recall; character error rate where useful
 - Same data, runbook and no-commit rules as fidelity-sr-dewarp
 

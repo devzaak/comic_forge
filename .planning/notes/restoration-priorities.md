@@ -40,3 +40,7 @@ Unresolved (not to be treated as fact):
 ## Follow-ups
 - Spike: SPAN vs Real-ESRGAN vs classical upscale, and UVDoc vs classical dewarp, on local real scans (`/gsd-spike`).
 - Research questions logged in `.planning/research/questions.md`.
+
+## Quality over speed (user, 2026-12-12)
+
+Output quality matters far more than speed. A page may take minutes, or tens of minutes, if that buys better output. Slow and high quality beats fast and poor. Time per page is a cost to report, never a reason to pick a lower-quality path. Batch throughput comes from running unattended (DEC-006), not from fast stages.
