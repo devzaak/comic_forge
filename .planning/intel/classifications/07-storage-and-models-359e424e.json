@@ -1,0 +1,13 @@
+{
+  "source_path": "C:/dev/comic_forge/docs/07-storage-and-models.md",
+  "type": "SPEC",
+  "confidence": "medium",
+  "manifest_override": false,
+  "title": "Storage Layout, Model Sourcing & Clean Uninstall",
+  "summary": "Defines model manifest contract, download verification, user storage layout, memory guardrails, and clean uninstall behavior for local models and temp data.",
+  "scope": ["models.manifest.json", "ModelsDirectory", "TempDirectory", "LocalAppData ComicForge storage layout", "config.json", "checkpoints.db", "ONNX model install receipts", "InferenceSession concurrency", "clean uninstall and cache purge"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": "Mixed signals: manifest field contract, tensor contract, download/verify steps, and directory layout point to SPEC. Prose sections on uninstall and platform packaging also read like DOC. SPEC chosen by ambiguity rule (higher precedence). No ADR status or PRD user stories present. No markdown links to other docs. source_hash not computed: no shell tool available to this classifier, so output filename carries 'nohash' instead of the 8-char SHA-256 prefix."
+}

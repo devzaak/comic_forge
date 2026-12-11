@@ -1,0 +1,13 @@
+{
+  "source_path": "C:/dev/comic_forge/docs/03-roadmap.md",
+  "type": "DOC",
+  "confidence": "medium",
+  "manifest_override": false,
+  "title": "Phased Roadmap",
+  "summary": "Six-phase project roadmap covering storage, ONNX inference, Avalonia UI, batch QA runs, panel matching, and local OCR translation.",
+  "scope": ["storage layout", "ONNX inference", "Avalonia UI", "batch runs", "QA triage", "panel matching", "HybridComposite", "local OCR", "translation", "release packaging"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": "Planning roadmap: phase lists and deliverables, no Status field, no ADR Context/Decision/Consequences sections, no user stories or acceptance criteria, no endpoint or schema tables. Phase bullets read as imperative deliverables, which overlaps PRD-style requirements; classified DOC as supporting context. User may type-tag via manifest if it should feed requirements. Filename hash not computed: no hashing tool available to this agent; file saved as 03-roadmap-unhashed.json."
+}

@@ -1,0 +1,13 @@
+{
+  "source_path": "C:/dev/comic_forge/docs/02-feature-set.md",
+  "type": "PRD",
+  "confidence": "medium",
+  "manifest_override": false,
+  "title": "Feature Set Specification",
+  "summary": "Feature set for ComicForge: input lists and batch sizing, restoration modes, local OCR and translation, output packaging, and desktop UI.",
+  "scope": ["input list", "batch sizing", "archive ingestion", "DirectRestore", "HybridComposite", "local OCR", "translation", "output packaging", "QA report", "desktop UI", "model manager", "storage controls", "device profiles"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": "Feature-list document describing what the product should do (requirements per feature F1-F6), with no user stories or acceptance criteria. It also contains implementation-level contracts (BatchSize 1-10, SharpCompress, ONNX, strict JSON fields, qa-report.json), which are SPEC-like signals. PRD chosen because the dominant content is product feature requirements. Filename convention gives no type hint. Output filename uses UNHASHED suffix because no SHA-256 tool was available to this classifier."
+}

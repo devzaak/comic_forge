@@ -1,0 +1,13 @@
+{
+  "source_path": "C:/dev/comic_forge/docs/01-project-plan.md",
+  "type": "DOC",
+  "confidence": "medium",
+  "manifest_override": false,
+  "title": "Project Plan: ComicForge",
+  "summary": "Project plan for ComicForge, a local cross-platform app for restoring and translating vintage comic scans, with design principles and core architecture.",
+  "scope": ["ComicForge", "ComicForge.Desktop", "ComicForge.Vision", "ComicForge.Inference", "ComicForge.Cli", "ComicForge.Core", "comic restoration", "local translation", "device profiles", "CBZ/CBR archives"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": "No ADR status field, no user stories or acceptance criteria (not PRD), no endpoint or schema tables (not SPEC). Prose plan with objectives, design principles, and architecture overview, so DOC. Medium confidence because it states objectives and principles that could be read as requirements. Source contains no links, so cross_refs is empty. Filename uses placeholder suffix UNHASHED: SHA-256 could not be computed with the tools available (Read, Write, Grep, Glob)."
+}

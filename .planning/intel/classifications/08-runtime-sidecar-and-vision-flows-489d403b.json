@@ -1,0 +1,13 @@
+{
+  "source_path": "C:/dev/comic_forge/docs/08-runtime-sidecar-and-vision-flows.md",
+  "type": "DOC",
+  "confidence": "medium",
+  "manifest_override": false,
+  "title": "Runtime Trade-Offs, Python Sidecar & Vision Logic Flows",
+  "summary": "Design rationale comparing .NET and Python sidecar runtimes, CoreML/ONNX and Ollama trade-offs, library choices, and spread-detection logic flows.",
+  "scope": [".NET", "Avalonia UI", "Python sidecar", "CoreML", "ONNX Runtime", "Ollama", "local LLMs", "SharpCompress", "OpenCvSharp", "single vs two-page spread detection"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": "Explanatory trade-off prose with no ADR Status/Decision/Consequences structure, no user stories or acceptance criteria, and no endpoint/schema contracts. Logic flows are procedural guidance, not requirements. Classified DOC by elimination; content signals are not strong. Output filename uses NOHASH suffix because no SHA-256 tool was available to this classifier; source_hash per spec was not computed."
+}

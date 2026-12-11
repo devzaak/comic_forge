@@ -1,0 +1,13 @@
+{
+  "source_path": "C:/dev/comic_forge/docs/06-target-architecture.md",
+  "type": "SPEC",
+  "confidence": "medium",
+  "manifest_override": false,
+  "title": "Target Architecture & Implementation Research (macOS + Windows)",
+  "summary": "Defines target frameworks, UI, archive, vision, OCR, and local LLM stack per platform, plus batch-size bounds and model manifest requirements.",
+  "scope": ["Avalonia UI", "SharpCompress", "OpenCvSharp4", "OpenCvSharp5", "Microsoft.ML.OnnxRuntime", "CoreML", "DirectML", "CUDA", "CPU execution provider", "RapidOcrNet", "PaddleOCR ONNX", "Microsoft.Extensions.AI", "IChatClient", "Ollama", "ONNX Runtime GenAI", "batch queue (1..10)", "models.manifest.json", "tiling"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": "Mixed signals. Technical constraints (batch bounds 1..10, EP selection, required JSON output fields, models.manifest.json fields) point to SPEC. Research/rationale prose (why Avalonia over MAUI, trade-off commentary) points to DOC. No status field, so not ADR. SPEC chosen per ADR>SPEC>PRD>DOC ordering. Source hash could not be computed in this environment (no hashing tool available), so file is named with HASH-UNAVAILABLE suffix instead of the 8-char SHA-256 prefix."
+}

@@ -1,0 +1,13 @@
+{
+  "source_path": "C:/dev/comic_forge/docs/05-progression-and-refinement.md",
+  "type": "DOC",
+  "confidence": "medium",
+  "manifest_override": false,
+  "title": "Progression Log & Refinement Loop",
+  "summary": "Iterative refinement protocol for Claude Code sessions (scope, fixture testing, measurement, fallbacks) plus a dated session log of project milestones.",
+  "scope": ["progression log", "refinement loop", "fixtures", "CBR/CBZ archives", "QA warnings", "fallbacks", "M1 implementation"],
+  "cross_refs": ["docs/06-target-architecture.md", "docs/07-storage-and-models.md", "docs/08-runtime-sidecar-and-vision-flows.md"],
+  "locked": false,
+  "precedence": null,
+  "notes": "No ADR status, PRD user stories, or SPEC contracts present. Content is a process/how-to protocol plus a session log, which matches DOC (context only). Medium confidence because the M1 entry is a forward-looking plan, not a decision. Filename hash suffix not computed: no hashing tool available to this classifier; re-run to produce the standard {slug}-{hash}.json name."
+}
