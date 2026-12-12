@@ -172,11 +172,14 @@ The question for this round: pixel upscaling cannot recover the lettering, so ca
   - the agreement gate
 - **Re-lettering becomes an opt-in "reprint look" plus the Phase 6 translation core.** Read, gate, clean, reflow, with per-balloon review of low-agreement balloons.
 - **HybridComposite remains the main route** to genuinely better art on poor scans.
-- **005a big-model re-score (`run_big.log` ALLDONE):** only `qwen3.6:35b` (MoE, CPU-offloaded on 12 GB) produced scored rows.
-  - Scores: 55.6% recall at l2 and 42.8% at l4, with 2-3 page errors and 63-82 s/page.
-  - Its 93% precision with low recall points to truncated or failed outputs under offload, not a weaker reader.
-  - This is inconclusive. Big models were not fairly tested on the 12 GB laptop.
-  - A Mac-hosted 35B test is the natural next spike if the gap to Gemini matters.
+- **005a big-model re-score (rerun 2026-12-12, after the first run lost Ollama when the worker tab closed):** no big model beats `qwen3.5:9b` + dictionary (86.9% recall, 63/84 diacritics, CER 6.4%, 18 s/page).
+  - `qwen3.6:35b` with tiles: 84.3% recall, 64/84 diacritics, CER 8.0%, 28 s/page. That only matches the 9B's own tiles row (84.4%, 66/84), and it invents about 2x as many words.
+  - `qwen3.6:27b` with tiles: 84.4% recall, 64/84 diacritics, at 287 s/page.
+  - `gemma4:26b`: 81.1% recall, 54/84 diacritics.
+  - `qwen3-vl:8b` in thinking mode: 32% of reads failed because thinking used up the token budget, so it is unreliable.
+  - `qwen3-vl:32b` and `qwen3.5:27b` were skipped: they ran at more than 800 s/page under 12 GB offload. They are for the Mac.
+  - Detail: `C:/dev/tmp/comics/spikes/005a-ocr-readers/BIG_MODELS.md`.
+  - **Implication:** model size is not the bottleneck on this laptop. Keep the 9B reader and invest in consensus and verification (007a, 009).
 
 ## Round 3 planning: 006 literature review (VALIDATED)
 
