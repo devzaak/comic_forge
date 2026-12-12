@@ -29,5 +29,12 @@ Build this as the first version of the app's review screen, the same screen QA-0
 - **Input:** press 1-9 to pick a choice, or type the correction. Optional: confirm or fix the glyph cuts. Target 2-5 s per word.
 - **Output:** `labels.json` (word, bbox, page, issue, confirmed text, optional cuts) under the git-ignored fixtures path. Never commit it, because it is copyrighted text. Local only.
 - **Consumers:** the glyph-bank build (rank test still on), the 009/010 verify and re-letter steps, and a held-out GT for scoring.
+- **Language tagging (user, 2026-12-12; detail at phase planning):**
+  - Tag every label with its language (hr/sr/it/es/…) and its letterer/edition, so the bank grows into a multi-language store of known characters.
+  - Per-language character sets: Croatian/Serbian Č Ć Ž Š Đ; Italian À È É Ì Ò Ù; Spanish Ñ Á É Í Ó Ú ¿ ¡.
+  - Per-language dictionaries.
+  - The bank is keyed by (letterer, language).
+  - The reader, verifier and Hunspell candidate step then pick the right alphabet and comparison glyphs for each issue's language.
+  - Italian masters are digital, so the bank matters most for scanned non-Croatian editions.
 - **Open question:** does a bank transfer across issues of the same letterer? Spike it before relying on cross-issue reuse.
 - **When:** test it after the spikes finish, at the start of the build phases.
