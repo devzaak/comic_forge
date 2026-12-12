@@ -210,6 +210,7 @@ About 45 papers and tools reviewed, with sources in `006-lit-review/RESEARCH.md`
 | Spike | Verdict | One line |
 |---|---|---|
 | 008 glyph-bank | PARTIAL | Fusion of the letterer's repeated glyphs works, but 7 pages of labels are too few for Č/Ž/Đ |
+| 007a tta-consensus-read | PARTIAL | 8 augmented reads give a good per-word confidence (AUROC 0.83), but barely more accuracy (87.6% vs 86.9%) and no diacritic gain (63/84) |
 
 **008 notes (orchestrator review):**
 - **Synthetic, known truth:** one Lanczos instance scores 24.4 dB. Fusing 10 instances scores 32.8 dB and 50 score 36.4 dB, for all diacritics including Đ. Gains flatten at about 20 instances.
@@ -221,3 +222,13 @@ About 45 papers and tools reviewed, with sources in `006-lit-review/RESEARCH.md`
 - **Prototype look:** prototypes are soft because they converge to the scan's blur, not to the pen line.
 - **Before 010:** the glyph cuts need a template-DP re-alignment.
 - **Cost and stack:** CPU only, minutes per issue. Every op has an OpenCvSharp5 equivalent.
+
+**007a notes (orchestrator review):**
+- **Confidence works.** Per-word disagreement across 8 augmented reads ranks wrong words at AUROC 0.833. The old 3-reader agreement reaches 0.71-0.79.
+  - Flagging the top 20% of words catches 52% of the errors. Flagging the top 50% catches 89%.
+  - Unanimous words are 48% of the output and are 96% correct. They can skip review.
+- **Accuracy barely moves.** The best fusion reaches 87.6% recall vs 86.9%, which is within selection noise. Invented words fall from 114 to 94 and CER from 6.4% to 5.7%.
+- **No diacritic gain:** 63-64/84 vs 71/84 for the 005a 3-reader fusion. Augmentations do not change the model's diacritic bias.
+- **The right answers are in the reads.** The union of the 8 reads holds 91.5% of the GT words and 70/84 diacritic words. Voting cannot pick them out, but a grounded chooser could. That is 007b's job, and it raises 007b's ceiling.
+- **Whole-issue reads are done:** 50 pages, 0 failures, 67 s/page, 5523 words with entropy. These are the labels 008's glyph bank needed. They stay outside the repo because they are copyrighted text.
+- **Pipeline implication:** read with TTA x8. Use entropy as the review and verification gate. Hand flagged words to grounded candidate selection (007b) and pixel verification (009).
