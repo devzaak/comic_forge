@@ -46,6 +46,6 @@ Since pixel SR cannot recover the lettering (003a-c), find the best local way to
 | 008 | text-legibility | glyph-bank | standard | Per-issue glyph bank: cluster and sub-pixel-fuse glyph instances from high-agreement words; leave-one-out prototypes beat single-instance Lanczos; carons visibly resolved | PARTIAL | text, glyph, opencv |
 | 009 | text-legibility | synth-verify | comparison | Render reader hypotheses with 008 prototypes, degrade with estimated PSF, score vs crop: lowers 005c wrong-word rate (75/538) without lowering recall | INVALIDATED | text, verify, glyph |
 | 007b | text-legibility | grounded-correction | comparison | VLM picks among Hunspell candidates with crop for 007a-flagged words: recall rises, 0 broken GT words | PARTIAL | ocr, vlm |
-| 010 | text-legibility | glyph-reletter | comparison | Re-letter only verified words with the letterer's own prototypes: read-back >= original pixels (85.6%), look faithful | PENDING | text, typeset |
+| 010 | text-legibility | glyph-reletter | comparison | Re-letter only verified words with the letterer's own prototypes: read-back >= original pixels (85.6%), look faithful | PARTIAL | text, typeset |
 | 011 | text-legibility | hybrid-dense-align | comparison | Panel homography + RoMa/LightGlue dense flow for HR/IT pairs: lower residual misalignment; EP attribution (Phase 5 prep) | PENDING | hybrid, onnx |
 

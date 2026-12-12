@@ -213,6 +213,7 @@ About 45 papers and tools reviewed, with sources in `006-lit-review/RESEARCH.md`
 | 007a tta-consensus-read | PARTIAL | 8 augmented reads give a good per-word confidence (AUROC 0.83), but barely more accuracy (87.6% vs 86.9%) and no diacritic gain (63/84) |
 | 009 synth-verify | INVALIDATED | Whole-issue glyph bank works (Š 102, Č 55, Ć 52, Ž 43, Đ 10), but render-and-compare cannot choose or verify words at 8 px cap height (AUROC 0.55) |
 | 007b grounded-correction | PARTIAL | A VLM choosing among the 8 reads plus dictionary variants (crop attached) helps a little: 3 models agreeing gives 88.7% recall, 151 wrong, 0 broken; diacritics 66/84 stay below 71 |
+| 010 glyph-reletter | PARTIAL | Re-lettering only verified words in the letterer's own (sharpened) glyphs prints almost no wrong words (1.6%) and reads as well as the original per balloon, but whole pages read worse (77-79% vs 85.6%): the read-back gate fails |
 
 **008 notes (orchestrator review):**
 - **Synthetic, known truth:** one Lanczos instance scores 24.4 dB. Fusing 10 instances scores 32.8 dB and 50 score 36.4 dB, for all diacritics including Đ. Gains flatten at about 20 instances.
@@ -254,3 +255,15 @@ About 45 papers and tools reviewed, with sources in `006-lit-review/RESEARCH.md`
 - **Ceiling:** only 54 of the 157 wrong words have the right word in their candidate set within the flagged 39%. The rest need a better reading, not a better choice.
 - **Cost:** about 7 min/page extra on the 12 GB laptop (about 11 flagged words x 3 models x 2 orders). Faster on the 48 GB Mac without offload.
 - **Hygiene:** the worker committed its own folder (bee7457) against the prompt, but the commit holds only code and README; GT, crops and answers stay outside the repo.
+
+**010 notes (orchestrator review):**
+- **The gate fails.** Every variant drops whole-page read-back to 77.4-79.4% (Richardson-Lucy 65.2%, with reader loops), against 85.6% for the original pixels. Diacritics fall to 47-61/84 against 62/84.
+- **The parts work.**
+  - Verified-word selection is safe: 249 words re-lettered (40%), only 4 printed words not in the GT (1.6%), against 14% for 005c.
+  - Per balloon crop, Richardson-Lucy-sharpened bank glyphs read as well as the original (222 vs 221 of 245) and resolve more diacritics (33 vs 29 of 37), with no invented strokes.
+  - Pen-line thresholding breaks thin diagonals (M reads as `\/\/`). Drop it.
+- **Likely cause (inference, not tested):** the page reader handles lines that mix clean re-lettered words and soft original words worse. The re-lettered words are also paler than the original ink and leave a paper-fill halo.
+- **The core tension, now measured:** verified words are the ones the reader already gets right, so re-lettering them can only help diacritics. The uncertain words, which need help, cannot be verified. Only 4 of 007b's 40 safe corrections landed on a located printed line.
+- **Product:** do not make re-lettering a restoration default. Keep the selection, the template-DP geometry and the RL prototypes for an opt-in "clean reprint" preview and for Phase 6 translation lettering in the letterer's own hand.
+- **If retried:** match ink darkness per word, add paper grain to the fill, re-letter whole lines or balloons, and judge by crop read-back or several page reads (one page read is noisy: a JPEG-q90 re-encode moves single pages by 7-9 words).
+- **Cost:** 2-3 s/page on CPU, on top of the 007a reads and the once-per-issue 009 bank.
