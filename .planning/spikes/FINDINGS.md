@@ -2,7 +2,7 @@
 
 Living summary for the user. Updated by the orchestrator after each spike is reviewed. Details per spike in `.planning/spikes/NNN-*/README.md`.
 
-**Status (2026-12-11):** round 1 (001-004b) done. Round 2 `text-legibility`: 005a-b done; 005c running. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
+**Status (2026-12-11):** round 1 (001-004b) done. Round 2 `text-legibility`: 005a-c done; round 2 summary below. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
 
 ## Context
 - Croatian/Serbian scan pages are tiny (~350-390 x 500-591 px); archival target ~3508 px tall needs ~6-7x upscale. Glyph invention is the main risk.
@@ -50,6 +50,12 @@ The spike stack is finished. The table above has each spike's verdict.
 Confirm the decisions above, then apply them to REQUIREMENTS.md and ROADMAP.md. After that, run `/gsd-discuss-phase 1`.
 
 ## Decisions needed from you
+
+- **Reading stage and re-lettering (round 2, non-blocking):**
+  - Move a VLM reading stage (transcript, QA metric, gate) into an earlier phase, around Phase 3/4.
+  - Keep original lettering pixels by default.
+  - Make re-lettering an opt-in reprint look and the Phase 6 core.
+  - Confirm before the roadmap update.
 
 - **INF-06 re-scope (non-blocking):** 003a-c show that learned SR hurts lettering on these scans. Proposal: v1 uses Lanczos, learned SR becomes an optional per-page gated stage, and HybridComposite gains priority. Confirm before Phase 3 planning.
 - **QA-05 rework (non-blocking):** spike 002 shows OCR confidence cannot detect legibility loss. Proposal: QA-05 compares raw vs restored with a *disagreement* check (word diff between two OCR models / raw vs restored text), and the real metric becomes word recall against a small hand-transcribed local GT set (5+ pages, git-ignored). Confirm when you review.
@@ -110,6 +116,7 @@ The question for this round: pixel upscaling cannot recover the lettering, so ca
 
 | Spike | Verdict | Finding |
 |---|---|---|
+| 005c relettering | **PARTIAL** | Fully local read, gate, clean and re-typeset works (45/48 balloons keep the printed line structure, Croatian-complete fonts, paper fill beats LaMa). But re-lettered pages read *worse* than the original pixels (VLM+dict 78-81% vs 85.6%), and 14% of typeset words are reader errors now printed in clean type. |
 | 005b segment-enhance | **INVALIDATED** | No text-pixel treatment beats Lanczos. A levels stretch is neutral (PP 51.3%, VLM+dict 86.1% vs 85.6%). Binarisation, potrace vectorisation and text SR (Swin2SR, incl. its text fine-tune) *look* crisper but lose 14-35 points on both readers. |
 | 005a ocr-readers | **VALIDATED** | Local VLMs via Ollama read the HR lettering at **86-87% word recall, 63-71/84 diacritics**, against PP-OCRv6m at 53% / 12. Best: `qwen3.5:9b` + diacritic-only dictionary (86.9%, CER 6.4%, ~7 s/page). Most faithful: 3-reader fusion with image grounding (diacritics 71/84, fewest invented words, ~46 s/page). |
 
@@ -135,3 +142,34 @@ The question for this round: pixel upscaling cannot recover the lettering, so ca
   - **Optional cosmetic:** a levels stretch inside the text mask (paper to white, de-yellowed) is OCR-neutral. It is a candidate for pain #7 (yellow paper).
   - **Reusable:** the text-region mask (detector union plus paper-fraction filter) works, for 005c balloon cleaning and QA region scoring.
   - **Where legibility comes from:** reading (005a) and, for crisp lettering, re-lettering (005c). Not sharpening.
+- **005c notes:**
+  - **Re-lettering turns soft correct glyphs into crisp wrong words.** That is the invented-glyph failure at word level, so it is not a default in restoration.
+  - **Gemini-style output** is only viable as an opt-in "reprint look". It needs the agreement gate, review of low-agreement balloons, and the original kept alongside.
+  - **The read, gate, clean and reflow machinery is the core of Phase 6 translation,** and it transfers directly.
+  - **Most valuable output:** the hallucination/agreement gate.
+
+### Round 2 summary
+
+**Question:** can a local pipeline read the lettering and make it legible, the way Gemini appeared to?
+
+**Answer:**
+1. **Reading: yes (005a).**
+   - A local VLM via Ollama plus a diacritic-only dictionary reads the 1987 hand lettering at **86-87% word recall** and up to 71/84 diacritic words. PP-OCR manages 53% and 12.
+   - It reaches .NET through Ollama HTTP and `WeCantSpell.Hunspell`, with no Python.
+   - The 48 GB Mac can serve bigger models (Qwen3.6-35B-A3B) over the same API on the LAN.
+2. **Making the pixels more legible: no (005b, plus 003a-c).**
+   - Binarisation, vectorisation, text SR and learned SR all look crisper but read worse.
+   - Text regions stay Lanczos. A levels stretch (paper to white) is the only safe cosmetic.
+3. **Re-lettering: works, but not as a default (005c).** Reader errors become printed words, and readability falls below the original pixels. Gemini's "perfect" result on one example likely benefited from a much larger model.
+   - Its errors are hidden for the same reason: clean type looks right even when a word is wrong.
+
+**Product shape this suggests (for your confirmation, see Decisions):**
+- **Restoration (Mode A) keeps the original lettering pixels.** The pipeline is Lanczos, per-half deskew and an optional levels stretch.
+- **Add a reading stage earlier than Phase 6.** It provides:
+  - a VLM plus dictionary transcript per page
+  - a searchable text layer or sidecar
+  - the QA legibility metric
+  - the agreement gate
+- **Re-lettering becomes an opt-in "reprint look" plus the Phase 6 translation core.** Read, gate, clean, reflow, with per-balloon review of low-agreement balloons.
+- **HybridComposite remains the main route** to genuinely better art on poor scans.
+- **Open:** the 005a big-model runs (27-35B) are still running. Re-score them when `run_big.log` shows `ALLDONE`. A Mac-hosted 35B test is the natural next spike if the gap to Gemini matters.
