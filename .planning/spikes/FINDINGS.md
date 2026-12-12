@@ -172,4 +172,8 @@ The question for this round: pixel upscaling cannot recover the lettering, so ca
   - the agreement gate
 - **Re-lettering becomes an opt-in "reprint look" plus the Phase 6 translation core.** Read, gate, clean, reflow, with per-balloon review of low-agreement balloons.
 - **HybridComposite remains the main route** to genuinely better art on poor scans.
-- **Open:** the 005a big-model runs (27-35B) are still running. Re-score them when `run_big.log` shows `ALLDONE`. A Mac-hosted 35B test is the natural next spike if the gap to Gemini matters.
+- **005a big-model re-score (`run_big.log` ALLDONE):** only `qwen3.6:35b` (MoE, CPU-offloaded on 12 GB) produced scored rows.
+  - Scores: 55.6% recall at l2 and 42.8% at l4, with 2-3 page errors and 63-82 s/page.
+  - Its 93% precision with low recall points to truncated or failed outputs under offload, not a weaker reader.
+  - This is inconclusive. Big models were not fairly tested on the 12 GB laptop.
+  - A Mac-hosted 35B test is the natural next spike if the gap to Gemini matters.
