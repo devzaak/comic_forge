@@ -211,6 +211,7 @@ About 45 papers and tools reviewed, with sources in `006-lit-review/RESEARCH.md`
 |---|---|---|
 | 008 glyph-bank | PARTIAL | Fusion of the letterer's repeated glyphs works, but 7 pages of labels are too few for Č/Ž/Đ |
 | 007a tta-consensus-read | PARTIAL | 8 augmented reads give a good per-word confidence (AUROC 0.83), but barely more accuracy (87.6% vs 86.9%) and no diacritic gain (63/84) |
+| 009 synth-verify | INVALIDATED | Whole-issue glyph bank works (Š 102, Č 55, Ć 52, Ž 43, Đ 10), but render-and-compare cannot choose or verify words at 8 px cap height (AUROC 0.55) |
 
 **008 notes (orchestrator review):**
 - **Synthetic, known truth:** one Lanczos instance scores 24.4 dB. Fusing 10 instances scores 32.8 dB and 50 score 36.4 dB, for all diacritics including Đ. Gains flatten at about 20 instances.
@@ -232,3 +233,11 @@ About 45 papers and tools reviewed, with sources in `006-lit-review/RESEARCH.md`
 - **The right answers are in the reads.** The union of the 8 reads holds 91.5% of the GT words and 70/84 diacritic words. Voting cannot pick them out, but a grounded chooser could. That is 007b's job, and it raises 007b's ceiling.
 - **Whole-issue reads are done:** 50 pages, 0 failures, 67 s/page, 5523 words with entropy. These are the labels 008's glyph bank needed. They stay outside the repo because they are copyrighted text.
 - **Pipeline implication:** read with TTA x8. Use entropy as the review and verification gate. Hand flagged words to grounded candidate selection (007b) and pixel verification (009).
+
+**009 notes (orchestrator review):**
+- **The bank rebuild works.** 6695 instances from the 44 non-GT pages, with 7-25x more diacritics than 008. 007a's whole-issue reads were the right label source.
+- **Render-and-compare fails at this resolution.** A rendered correct word explains only about 30% of the crop variance, so it cannot separate candidates.
+  - As a chooser: wrong words 157 to 164 of 630, recall 87.6% to 86.3%.
+  - As a verifier: AUROC 0.55, against 0.79 for 007a entropy.
+- **The candidate sets are good.** 95 of the 157 wrong 007a words have the right word among their candidates. The scorer is what fails.
+- **Implication:** drop pixel synthesis as the chooser. 007b (VLM picks among candidates, crop attached) is now the main route. The bank stays useful for 010's look, not for verification.
