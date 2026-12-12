@@ -177,3 +177,27 @@ The question for this round: pixel upscaling cannot recover the lettering, so ca
   - Its 93% precision with low recall points to truncated or failed outputs under offload, not a weaker reader.
   - This is inconclusive. Big models were not fairly tested on the 12 GB laptop.
   - A Mac-hosted 35B test is the natural next spike if the gap to Gemini matters.
+
+## Round 3 planning: 006 literature review (VALIDATED)
+
+About 45 papers and tools reviewed, with sources in `006-lit-review/RESEARCH.md`.
+
+**The literature confirms every negative result so far:**
+- learned and diffusion text SR hallucinate glyphs
+- binarisation hurts line OCR
+- free-text LLM correction hurts, while image-grounded correction helps
+- open comic-translation tools print unchecked OCR
+
+**New leads, ranked:**
+1. **TTA multi-read consensus:** run the best reader N times on augmented crops, fuse the reads by alignment, and use per-word entropy as calibrated confidence. Reported gain elsewhere is about +4%.
+2. **Per-issue glyph bank:** one letterer writes hundreds of instances of each letter, so sub-pixel fusion of instances recovers the carons from *real pixels*. It cannot invent a glyph that never appears on the page. Pure OpenCvSharp.
+3. **Analysis-by-synthesis verification:** render each reader hypothesis with the glyph bank, degrade it like the scan, and compare it with the crop. This is the only check of the reader against the pixels.
+4. **Image-grounded, candidate-constrained correction:** the VLM picks among dictionary variants only.
+5. **Faithful re-lettering with the letterer's own glyphs,** for verified words only.
+6. **HybridComposite dense alignment** (RoMa or LightGlue on top of the panel homography).
+
+**Do not spike:** document binarisers, the TextZoom-family text SR, diffusion text SR, MangaJaNai/waifu2x, FLUX-Text/AnyText2, Manga Restoration.
+
+**Proposed round 3:** 007a tta-consensus-read, 008 glyph-bank, then 009 synth-verify, 007b grounded-correction, 010 glyph-reletter, 011 hybrid-dense-align.
+
+**Question for you:** do several independent scans of the *same* Croatian issue exist? Multi-scan fusion would feed the glyph bank more instances.
