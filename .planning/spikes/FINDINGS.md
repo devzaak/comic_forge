@@ -212,6 +212,7 @@ About 45 papers and tools reviewed, with sources in `006-lit-review/RESEARCH.md`
 | 008 glyph-bank | PARTIAL | Fusion of the letterer's repeated glyphs works, but 7 pages of labels are too few for Č/Ž/Đ |
 | 007a tta-consensus-read | PARTIAL | 8 augmented reads give a good per-word confidence (AUROC 0.83), but barely more accuracy (87.6% vs 86.9%) and no diacritic gain (63/84) |
 | 009 synth-verify | INVALIDATED | Whole-issue glyph bank works (Š 102, Č 55, Ć 52, Ž 43, Đ 10), but render-and-compare cannot choose or verify words at 8 px cap height (AUROC 0.55) |
+| 007b grounded-correction | PARTIAL | A VLM choosing among the 8 reads plus dictionary variants (crop attached) helps a little: 3 models agreeing gives 88.7% recall, 151 wrong, 0 broken; diacritics 66/84 stay below 71 |
 
 **008 notes (orchestrator review):**
 - **Synthetic, known truth:** one Lanczos instance scores 24.4 dB. Fusing 10 instances scores 32.8 dB and 50 score 36.4 dB, for all diacritics including Đ. Gains flatten at about 20 instances.
@@ -241,3 +242,15 @@ About 45 papers and tools reviewed, with sources in `006-lit-review/RESEARCH.md`
   - As a verifier: AUROC 0.55, against 0.79 for 007a entropy.
 - **The candidate sets are good.** 95 of the 157 wrong 007a words have the right word among their candidates. The scorer is what fails.
 - **Implication:** drop pixel synthesis as the chooser. 007b (VLM picks among candidates, crop attached) is now the main route. The bank stays useful for 010's look, not for verification.
+
+**007b notes (orchestrator review):**
+- **Safe setting (0 broken):** flag words with entropy above 0.5 (about 10% of words). Ask qwen3.5:9b, gemma4:26b and qwen3.6:35b. Change a word only if all three pick the same candidate and it is a dictionary word.
+  - Result: recall 87.6% to 88.7%, wrong words 157 to 151 of 630, diacritics 63 to 66 of 84, 0 broken.
+- **Best single chooser:** qwen3.6:35b in reversed option order reaches 90.0% recall and 144 wrong, but breaks 5 correct words. Good as the suggested answer in the review screen, not for auto-apply.
+- **Option order matters a lot.** At temperature 0, qwen3.5:9b picked the second of two options 106/126 times in one order and 57/126 in the other. Any chooser must ask in at least two orders and require agreement.
+- **Bigger is not safer.** gemma4:26b fixes the most but is confidently wrong (p about 1.0) and adds diacritics regardless of order.
+- **Probability thresholds do not help.** The constrained letter probability is either saturated (gemma) or flat (qwen).
+- **Diacritics:** no safe setting beats 005a's 3-reader fusion (71/84). The VLMs cannot see a 1-2 px caron at this size.
+- **Ceiling:** only 54 of the 157 wrong words have the right word in their candidate set within the flagged 39%. The rest need a better reading, not a better choice.
+- **Cost:** about 7 min/page extra on the 12 GB laptop (about 11 flagged words x 3 models x 2 orders). Faster on the 48 GB Mac without offload.
+- **Hygiene:** the worker committed its own folder (bee7457) against the prompt, but the commit holds only code and README; GT, crops and answers stay outside the repo.
