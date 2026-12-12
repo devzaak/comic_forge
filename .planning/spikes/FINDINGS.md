@@ -201,3 +201,20 @@ About 45 papers and tools reviewed, with sources in `006-lit-review/RESEARCH.md`
 **Proposed round 3:** 007a tta-consensus-read, 008 glyph-bank, then 009 synth-verify, 007b grounded-correction, 010 glyph-reletter, 011 hybrid-dense-align.
 
 **Question for you:** do several independent scans of the *same* Croatian issue exist? Multi-scan fusion would feed the glyph bank more instances.
+
+## Round 3 results
+
+| Spike | Verdict | One line |
+|---|---|---|
+| 008 glyph-bank | PARTIAL | Fusion of the letterer's repeated glyphs works, but 7 pages of labels are too few for Č/Ž/Đ |
+
+**008 notes (orchestrator review):**
+- **Synthetic, known truth:** one Lanczos instance scores 24.4 dB. Fusing 10 instances scores 32.8 dB and 50 score 36.4 dB, for all diacritics including Đ. Gains flatten at about 20 instances.
+- **Real leave-one-out (721 instances):** the fused prototype beats the average single instance on 95% of instances (ink IoU 0.31 vs 0.14).
+- **Accents:** the Š and Ć accents come out at 2-3x the SNR of a single instance. S/Š classification rises from 59% to 75%.
+- **Too few instances:** Č 4, Ž 3, Đ 0. Fixing this needs reads for the whole issue, which is cheap once 007a's reader runs on all 50 pages.
+- **Surprise:** about 40% of the raw labels landed on the wrong printed line, although per-word reader support said 3/3. Only an image-side rank test caught them. This is early evidence for 009 (synth-verify).
+- **Method:** textbook shift-and-add SR loses to "Lanczos each instance, then robust mean".
+- **Prototype look:** prototypes are soft because they converge to the scan's blur, not to the pen line.
+- **Before 010:** the glyph cuts need a template-DP re-alignment.
+- **Cost and stack:** CPU only, minutes per issue. Every op has an OpenCvSharp5 equivalent.
