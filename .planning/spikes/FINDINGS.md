@@ -2,7 +2,7 @@
 
 Living summary for the user. Updated by the orchestrator after each spike is reviewed. Details per spike in `.planning/spikes/NNN-*/README.md`.
 
-**Status (2026-12-11):** round 1 (001-004b) done. Round 2 `text-legibility`: 005a done; 005b running. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
+**Status (2026-12-11):** round 1 (001-004b) done. Round 2 `text-legibility`: 005a-b done; 005c running. Order: 001 stack-smoke, 002 ocr-judge, 003a/b/c SR, 004a/b dewarp.
 
 ## Context
 - Croatian/Serbian scan pages are tiny (~350-390 x 500-591 px); archival target ~3508 px tall needs ~6-7x upscale. Glyph invention is the main risk.
@@ -110,6 +110,7 @@ The question for this round: pixel upscaling cannot recover the lettering, so ca
 
 | Spike | Verdict | Finding |
 |---|---|---|
+| 005b segment-enhance | **INVALIDATED** | No text-pixel treatment beats Lanczos. A levels stretch is neutral (PP 51.3%, VLM+dict 86.1% vs 85.6%). Binarisation, potrace vectorisation and text SR (Swin2SR, incl. its text fine-tune) *look* crisper but lose 14-35 points on both readers. |
 | 005a ocr-readers | **VALIDATED** | Local VLMs via Ollama read the HR lettering at **86-87% word recall, 63-71/84 diacritics**, against PP-OCRv6m at 53% / 12. Best: `qwen3.5:9b` + diacritic-only dictionary (86.9%, CER 6.4%, ~7 s/page). Most faithful: 3-reader fusion with image grounding (diacritics 71/84, fewest invented words, ~46 s/page). |
 
 - **005a notes:**
@@ -128,3 +129,9 @@ The question for this round: pixel upscaling cannot recover the lettering, so ca
     - This reader pipeline is the input for re-lettering (005c) and for translation (Phase 6).
     - It suggests a reading/OCR stage much earlier than Phase 6.
     - The QA-05 judge stays PP-OCR (cheap) or moves to the VLM.
+- **005b notes:**
+  - **Look vs legibility:** thresholding a ~1-px-stroke source guesses at every ambiguous pixel, which merges and splits letters. Crisp-looking lettering is less readable.
+  - **No text-pixel enhancement stage in restoration.** Text regions stay Lanczos, like the art.
+  - **Optional cosmetic:** a levels stretch inside the text mask (paper to white, de-yellowed) is OCR-neutral. It is a candidate for pain #7 (yellow paper).
+  - **Reusable:** the text-region mask (detector union plus paper-fraction filter) works, for 005c balloon cleaning and QA region scoring.
+  - **Where legibility comes from:** reading (005a) and, for crisp lettering, re-lettering (005c). Not sharpening.
