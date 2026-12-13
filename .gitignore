@@ -41,3 +41,6 @@ wandb/
 .env
 .env.*
 *.log
+
+# Real comic scans (COMICFORGE_FIXTURES, DEC-004): never commit
+fixtures-local/
