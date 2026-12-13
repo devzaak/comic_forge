@@ -16,7 +16,7 @@
 - Every public pipeline stage must accept a `CancellationToken` and expose deterministic diagnostic/QA metrics.
 - Every behavior change to vision/inference/translation/UI/archives/storage must include an automated test or fixture-based verification command before marking done.
 - Do not put full specs inside `CLAUDE.md`; read `.planning/` and `docs/` on demand when planning or implementing a phase.
-- Never commit copyrighted comic scans. Committed fixtures are synthetic or public-domain; real scans live at the git-ignored `COMICFORGE_FIXTURES` path and tests needing them skip when absent.
+- Never commit copyrighted comic scans (pages, panels, issues). Committed fixtures are synthetic, public-domain, or short text-only samples (words, letters, phrases, or crops showing only that text, at most a few sentences in total). Real scans live at the git-ignored `COMICFORGE_FIXTURES` path (default `fixtures-local/`) and tests needing them skip when absent.
 
 ## Planning (source of truth)
 - `.planning/PROJECT.md` (locked decisions DEC-001..006), `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md`, `.planning/STATE.md`.

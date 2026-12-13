@@ -89,7 +89,7 @@ Exact model choice, glossary content and per-run selection UX are decided when P
 </decision>
 
 <decision id="DEC-004" status="locked">
-Fixture policy: commit generated or public-domain test pages (halftone, spreads, skew, dense text) so CI and the reproducible sample run work anywhere. Real Dylan Dog scans and Italian masters stay out of the repo at a git-ignored local path referenced by the `COMICFORGE_FIXTURES` env var; tests that need them skip when it is absent.
+Fixture policy: commit generated or public-domain test pages (halftone, spreads, skew, dense text) so CI and the reproducible sample run work anywhere. Real Dylan Dog scans and Italian masters stay out of the repo at a git-ignored local path (default `fixtures-local/`) referenced by the `COMICFORGE_FIXTURES` env var; tests that need them skip when it is absent. Short text-only samples taken from real scans may be committed: words, letters or phrases, as text or as crops that show only the lettering (no art), at most a few sentences in total, so they read clearly as samples (user clarification 2026-12-13).
 </decision>
 
 <decision id="DEC-005" status="locked">
