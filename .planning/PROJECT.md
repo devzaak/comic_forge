@@ -100,6 +100,24 @@ Phase order is "thin UI early". A minimal Avalonia queue/config UI lands right a
 v1 success metric: a batch of 10 issues runs unattended from the input list to `.cbz`, with flagged pages in `qa-report.json` under an agreed threshold (set during Phase 1/4 planning), and the output is readable on iPad and Kindle device profiles.
 </decision>
 
+<!-- LOCKED by the user on 2026-12-13 after the spike review (.planning/spikes/FINDINGS.md). -->
+
+<decision id="DEC-007" status="locked">
+Reading stage early: a local reading stage (vision model on loopback Ollama plus a diacritic-only dictionary, ~87% word recall on the HR scans, spike 005a) with per-word certainty from augmented reads (spike 007a) lands in Phase 3 (READ-01..03). Restoration keeps the original lettering pixels by default. Re-lettering is an opt-in "reprint look" and the core of Phase 6 translation lettering (TRN-08), never a default (spikes 005c, 010).
+</decision>
+
+<decision id="DEC-008" status="locked">
+Upscale default is Lanczos (or linear) to each profile's target size, factor chosen per page, no sharpening (spikes 003a-c, 005b). Learned SR is an optional per-page stage, off by default, applied only when QA-05 shows no legibility loss, with a Lanczos fallback (INF-06).
+</decision>
+
+<decision id="DEC-009" status="locked">
+QA-05 legibility gate: at run time a word-level diff of the reader's raw vs restored page reading flags `LegibilityRegression` (PP-OCRv6 fallback without Ollama); OCR confidence and character count are not used (spike 002). In development, word and diacritic recall against git-ignored hand-transcribed GT pages are the quality metric.
+</decision>
+
+<decision id="DEC-010" status="locked">
+HybridComposite moves to Phase 4, right after Phase 3; the unattended 10-issue gate (DEC-006) moves to Phase 5 and covers both modes (HybridComposite where an Italian master exists, DirectRestore otherwise). Alignment follows spike 011: per-panel homography plus a dense residual flow, OpenCV DIS by default (HYB-02).
+</decision>
+
 </decisions>
 
 Proposed (not locked; confirm at the named phase's discuss/plan step):
@@ -109,7 +127,7 @@ Proposed (not locked; confirm at the named phase's discuss/plan step):
 | Directory model: `ModelsDirectory` and `TempDirectory` user-configurable; `StateDirectory` (config, `checkpoints.db`, logs) fixed per-OS, overridable only via `COMICFORGE_HOME` env (tests/portable). Windows defaults under `%LOCALAPPDATA%\ComicForge\`; macOS defaults deferred to Phase 8. Table in REQUIREMENTS.md (STOR-01) | Models are large (external SSD use case) and temp tiles are heavy I/O, so both move; state is small and holds the bootstrap `config.json`, so moving it risks lost queue state | Pending - confirm Phase 1 |
 | Ollama models are exempt from `downloadUrls`+`sha256`; manifest uses a tag-based shape; ComicForge never downloads, verifies by hash or deletes them; the Ollama endpoint must be loopback | Ollama pulls by tag into its own store, outside `ModelsDirectory` (a documented carve-out to the models-under-`ModelsDirectory` rule, which covers ComicForge-managed downloads) | Pending - schema Phase 3, use Phase 6 |
 | Subjective exit criteria get measurable proxies (SSIM, edge-F1, halftone spectral residual, Laplacian-variance ratio, OCR CER delta, balloon containment); thresholds TBD at each phase's planning | CLAUDE.md requires deterministic QA metrics and automated checks | Pending - REQUIREMENTS.md "Quality Metric Proxies" |
-| Phase 5 ships the inpainting engine and Strategy 1 (text extraction + placement); the typesetter that renders text onto inpainted art ships in Phase 6 with OCR/translation | Typeset text needs OCR/translation as its source; no earlier phase can produce it | Pending |
+| Phase 4 ships the inpainting engine and Strategy 1 (text extraction + placement); the typesetter that renders text onto inpainted art ships in Phase 6 with OCR/translation | Typeset text needs OCR/translation as its source; no earlier phase can produce it | Pending |
 | DirectML and CUDA execution providers: resolve how both ship (the ORT DirectML and GPU packages carry the same native library name) during the Phase 1 check | Avoids a Phase 3 surprise | Pending - Phase 1 check |
 | Phase 8 (Cross-Platform Hardening) kept in the roadmap as Deferred; may be re-scoped to v2 | User scope decision 2026-12-11 | Pending |
 | Cross-cutting rules (batch bound, cancellation, QA metrics, local-only, input safety, portability, test gate) are established in Phase 1 with architecture tests that cover later stages automatically | One owner phase, enforced everywhere afterward | Pending |

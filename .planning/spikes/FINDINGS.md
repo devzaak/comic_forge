@@ -51,6 +51,8 @@ Confirm the decisions above, then apply them to REQUIREMENTS.md and ROADMAP.md. 
 
 ## Decisions needed from you
 
+**Resolved 2026-12-13:** all four accepted as proposed; locked as DEC-007..010 in `PROJECT.md` and applied to REQUIREMENTS/ROADMAP.
+
 - **Reading stage and re-lettering (round 2, non-blocking):**
   - Move a VLM reading stage (transcript, QA metric, gate) into an earlier phase, around Phase 3/4.
   - Keep original lettering pixels by default.

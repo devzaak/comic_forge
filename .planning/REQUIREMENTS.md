@@ -61,7 +61,7 @@ Each maps to exactly one roadmap phase (Traceability below). Phases 1-7 target W
 - [ ] **QA-02**: All QA thresholds are config values with documented defaults (no hard-coded magic numbers) and are recorded in the report so a run is reproducible
 - [ ] **QA-03**: An issue is marked `Flagged` when its flagged-page ratio exceeds the configured threshold; the agreed v1 threshold value (DEC-006) is recorded in docs and the default config
 - [ ] **QA-04**: Each batch records timing, peak memory and failure/fallback rate so before/after comparisons can drive threshold tuning (docs/05 protocol); results are logged in the progression log
-- [ ] **QA-05**: OCR non-regression gate: a QA-only local OCR pass (RapidOcrNet/PaddleOCR ONNX, brought forward from Phase 6) compares raw vs restored text regions; any page where OCR confidence or recognised character count drops beyond a threshold TBD is flagged `LegibilityRegression`
+- [ ] **QA-05**: Legibility non-regression gate (DEC-009): at run time the READ-01 reader reads the raw and the restored page and a word-level diff flags `LegibilityRegression` when the restored page loses words beyond a threshold TBD at Phase 3 planning (set above the single-read noise floor, ~7-9 words/page per spike 010); without Ollama the PP-OCRv6 fallback reader does the diff with a looser threshold. OCR confidence and character count are not used (spike 002: they do not track accuracy). In development, word recall and diacritic recall against the git-ignored hand-transcribed GT pages (`COMICFORGE_FIXTURES`) are the quality metric for restoration changes; those tests skip when GT is absent
 
 ### Quality Metric Proxies
 
@@ -69,7 +69,7 @@ Replace subjective exit criteria with measurable proxies. Table of metrics below
 
 - [ ] **MET-01**: A metrics harness on synthetic dense-text fixtures defines "preserves dense dialogue legibility" for geometry + DirectRestore baseline (SSIM and edge-preservation within the text mask, stroke-width retention) and gates Phase 1 outputs
 - [ ] **MET-02**: Halftone-removal and device-profile fidelity proxies on synthetic halftone/newsprint fixtures (spectral halftone-residual ratio, edge preservation, Kindle small-glyph preservation, Kindle mid-gray-mass in flat regions) gate Phase 3 outputs
-- [ ] **MET-03**: Inpainting "no obvious smear" is defined by ground-truth-based proxies on synthetic text-over-art fixtures (masked SSIM/PSNR, Laplacian-variance ratio mask vs. ring, boundary gradient discontinuity, residual-text response) and gates Phase 5
+- [ ] **MET-03**: Inpainting "no obvious smear" is defined by ground-truth-based proxies on synthetic text-over-art fixtures (masked SSIM/PSNR, Laplacian-variance ratio mask vs. ring, boundary gradient discontinuity, residual-text response) and gates Phase 4
 - [ ] **MET-04**: "Text fits standard panels" is defined by declared synthetic balloon classes and size/aspect limits plus proxies (text bbox containment inside balloon interior, font-size floor, overflow-flag precision/recall; OCR CER delta on lettering fixtures) and gates Phase 6
 
 ### Inference and Device Profiles
@@ -79,15 +79,21 @@ Replace subjective exit criteria with measurable proxies. Table of metrics below
 - [ ] **INF-03**: `InferenceSession` instances are reused across pages in a batch; a `MaxConcurrentInference` semaphore (default 1 on <=16 GB machines) is configurable
 - [ ] **INF-04**: (Secondary; user pain ranking puts halftone below resolution, legibility, warp and blur) A local ONNX halftone/speckle-removal model reduces newsprint halftone patterns on synthetic fixtures (MET-02) while preserving ink strokes; optional per issue
 - [ ] **INF-05**: Device profiles `archival`, `ipad`, `kindle` produce distinct, verified outputs: `archival` preserves detail with minimal clipping, `ipad` keeps subtle grays, `kindle` avoids muddy gray blocks while keeping small Serbian/Croatian/Italian glyphs intact
-- [ ] **INF-06**: (Core of Phase 3) Fidelity-first super-resolution + deblur: the upscale factor is chosen per page from measured source resolution vs the active profile's target size (scan sizes vary widely); models favour fidelity over crispness (PSNR-type such as SPAN preferred over GAN; no invented glyphs); a page whose lettering would be altered falls back to the conservative path
+- [ ] **INF-06**: (DEC-008) Upscale: the default is Lanczos (or linear) resampling to the active profile's target size, with the factor chosen per page from measured source resolution; no unsharp mask or other sharpening (spikes 003a-c, 005b: learned SR and sharpening lower word recall). Learned SR is an optional per-page stage, off by default, applied only when QA-05 shows no legibility loss for that page, else the page falls back to Lanczos; any SR model output is range-guarded
 - [ ] **INF-07**: Profile target sizes: `archival` is the largest output, sized to about A4 at 300 dpi (~2480x3508 px per page) so it views well on a 4K screen and covers the other profiles; `ipad` targets iPad Pro 13-inch (2752x2064 class); `kindle` targets Kindle Paperwhite (300 ppi, ~1264x1680 class). Exact device generations confirmed at Phase 3 planning
+
+### Reading (DEC-007)
+
+- [ ] **READ-01**: Each page is read by a local vision model on a loopback Ollama endpoint (default `qwen3.5:9b`, a MOD-04 manifest entry) followed by a diacritic-only dictionary pass (`WeCantSpell.Hunspell`, hr/sr/bs dictionaries plus frequency list; it never changes a word to a non-diacritic variant); the per-page transcript is stored in the `.cbz` as a sidecar text layer and in `qa-report.json`. Without Ollama, a PP-OCRv6 ONNX reader is used and recorded as the fallback
+- [ ] **READ-02**: Per-word certainty: the reader reads N augmented copies of each text region (default N=8, spike 007a) and fuses them by alignment; per-word entropy is recorded, unanimous words are marked confident, and a page whose uncertain-word ratio exceeds a threshold TBD at Phase 3 planning is flagged `UncertainReading` for review
+- [ ] **READ-03**: Restoration keeps the original lettering pixels by default; no stage replaces lettering with typeset text unless the opt-in reprint look (TRN-08) is chosen
 
 ### Model Management
 
 - [ ] **MOD-01**: `models.manifest.json` is loaded and validated against the contract (`id`, `name`, `version`, `task` in `halftone-restore|inpaint|ocr|translation`, SPDX `license`, `downloadUrls` primary+mirror, `sha256`, `sizeBytes`, `tensorContract`); invalid entries are rejected with a clear error
 - [ ] **MOD-02**: Downloads go to `<ModelsDirectory>/.downloads/<id>.part`, SHA-256 is verified before an atomic move to `<ModelsDirectory>/<id>/<version>/`, an `.installed.json` receipt is written, and a hash mismatch deletes the partial file and reports an error; mirror fallback is used when the primary fails
 - [ ] **MOD-03**: ComicForge-managed models exist only under `ModelsDirectory`; the user can list/inspect required and optional models, see license and hash status, and delete one or all
-- [ ] **MOD-04**: The manifest supports tag-based Ollama entries (`runtime: ollama`, tag, no `downloadUrls`/`sha256`); ComicForge never downloads, hash-verifies or deletes Ollama models; the schema test covers this shape (consumed in Phase 6)
+- [ ] **MOD-04**: The manifest supports tag-based Ollama entries (`runtime: ollama`, tag, no `downloadUrls`/`sha256`); ComicForge never downloads, hash-verifies or deletes Ollama models; the schema test covers this shape (consumed by READ-01 in Phase 3 and by translation in Phase 6)
 
 ### Desktop UI (Avalonia, Windows x64 first)
 
@@ -103,26 +109,27 @@ Replace subjective exit criteria with measurable proxies. Table of metrics below
 
 ### Unattended Batch Gate (DEC-006)
 
-- [ ] **BAT-01**: A batch of 10 issues runs unattended from the input list to `.cbz` (DirectRestore, `ipad` and `kindle` profiles) via CLI and UI, with flagged pages under the agreed threshold (QA-03)
+- [ ] **BAT-01**: A batch of 10 issues runs unattended from the input list to `.cbz` (HybridComposite for items with an Italian master, DirectRestore otherwise; `ipad` and `kindle` profiles) via CLI and UI, with flagged pages under the agreed threshold (QA-03)
 - [ ] **BAT-02**: The user confirms sample output from that batch reads correctly on iPad and Kindle (device or reader-app sign-off recorded)
 
 ### HybridComposite
 
 - [ ] **HYB-01**: Panels are segmented on both pages, and pages are paired between the Yugoslavian scan and the Italian master even when page indexes differ (e.g. 008.jpg left/right vs 06b.jpg); ambiguous pairing is flagged instead of guessed
-- [ ] **HYB-02**: Panels are matched with ORB/AKAZE features and RANSAC homography; inlier ratio and reprojection error are computed and recorded per panel in `qa-report.json`
+- [ ] **HYB-02**: Panels are matched with ORB/AKAZE features and RANSAC homography, then refined by a dense residual flow field (OpenCV DIS by default, CPU, no model; RoMa-class matchers optional; spike 011: p90 misalignment 0.72 -> 0.28 HR px); inlier ratio, reprojection error and residual misalignment are recorded per panel in `qa-report.json`
 - [ ] **HYB-03**: Panels or pages below the alignment thresholds fall back to DirectRestore (per panel or per page), are flagged in the QA report, and never fail the batch
 - [ ] **HYB-04**: Strategy 1 (balloon/text extraction and placement): Yugoslavian dialogue/SFX regions are isolated, cleaned and composited onto aligned Italian art
 - [ ] **HYB-05**: Strategy 2 groundwork (inpainting): text regions on Italian art are masked and inpainted by a local ONNX model in overlapping tiles, with no smear per MET-03; the typesetter that renders onto it is TRN-05
 
 ### Local OCR and Translation
 
-- [ ] **TRN-01**: Local OCR (RapidOcrNet / PaddleOCR ONNX, models via the manifest) reads Latin, Serbian, Croatian and Italian text including Č Ć Ž Š Đ on detected balloon regions with per-region confidence
+- [ ] **TRN-01**: Translation reads its source text from the READ-01/READ-02 transcript (Latin, Serbian, Croatian and Italian incl. Č Ć Ž Š Đ) per balloon region, with per-word certainty; no separate OCR engine
 - [ ] **TRN-02**: Translation runs through `IChatClient` against a loopback Ollama endpoint and/or an in-process ONNX GenAI model, supporting it->hr, it->en, hr/sr->en (DEC-003) selected per run; model choice and selection UX decided at Phase 6 planning
 - [ ] **TRN-03**: Model output is strict JSON (`balloon_id`, `source_text`, `translated_text`, `confidence`, `needs_review`); invalid JSON is retried a bounded number of times, then flagged for review without failing the batch
 - [ ] **TRN-04**: A project glossary (character names such as Dylan Dog, Groucho, Sibil Browning, recurring terms, idiom notes) is loaded from a user path and enforced; tests assert glossary terms survive translation
 - [ ] **TRN-05**: Translated text is typeset inside balloon bounds with line wrapping, automatic font-size step-down to a floor, and an overflow flag when the floor is reached
 - [ ] **TRN-06**: Translation is optional per run; with Ollama or a model absent, translation is disabled with a clear reason and non-translation runs are unaffected
 - [ ] **TRN-07**: Low-confidence OCR and text overflow are flagged in `qa-report.json` / `qa-summary.md`
+- [ ] **TRN-08**: Opt-in "reprint look" (DEC-007): balloons are re-lettered only for words that pass the agreement gate (READ-02), low-agreement balloons are queued for review, and the original page is kept alongside; never a default (spikes 005c, 010: re-lettering prints reader errors and lowers page read-back)
 
 ### Windows Release and Clean Uninstall
 
@@ -157,7 +164,7 @@ Rules: directories must not overlap an input or output folder; custom paths are 
 |-------------------------------|--------------------------------------------------------------------|-------------|
 | "Preserves dense dialogue legibility" (M1) | SSIM and edge-preservation (Canny/Sobel edge F1 or gradient-magnitude correlation) inside the text mask vs. clean render; median stroke-width ratio via distance transform. OCR character-error-rate delta before/after restore is reported once OCR exists (Phase 6) | MET-01 / 1 |
 | Halftone removal and Kindle "no muddy gray" (M2) | Radial-band FFT energy at halftone frequency, output/input ratio; edge preservation; fraction of mid-gray mass in flat regions; small-glyph SSIM for Kindle | MET-02 / 3 |
-| "No obvious smear artifacts" (M4) | Masked SSIM/PSNR vs. ground-truth clean art; Laplacian variance inside the inpainted mask / surrounding ring (blur detector); gradient discontinuity along the mask boundary; residual stroke-edge response in the mask | MET-03 / 5 |
+| "No obvious smear artifacts" (M4) | Masked SSIM/PSNR vs. ground-truth clean art; Laplacian variance inside the inpainted mask / surrounding ring (blur detector); gradient discontinuity along the mask boundary; residual stroke-edge response in the mask | MET-03 / 4 |
 | "Fits inside target balloon on standard panels" (M5) | "Standard" = synthetic balloon classes (ellipse, rounded rectangle, caption box) with interior area >= A and aspect ratio in [a, b] (A, a, b TBD); text bbox fully inside the inset balloon interior mask; font size >= floor; overflow-flag recall 100% on over-long text, zero false flags on fitting text; OCR CER delta on lettering fixtures | MET-04 / 6 |
 | Spread split, deskew, crop (M1) | Gutter position error (px), skew angle error (degrees), panel-frame containment inside the crop | VIS-02..04 / 1 |
 
@@ -234,24 +241,27 @@ Deferred beyond the current roadmap (Phase 8 items above may also move here).
 | INF-06 | Phase 3 | Pending |
 | INF-07 | Phase 3 | Pending |
 | QA-05 | Phase 3 | Pending |
+| READ-01 | Phase 3 | Pending |
+| READ-02 | Phase 3 | Pending |
+| READ-03 | Phase 3 | Pending |
 | MOD-01 | Phase 3 | Pending |
 | MOD-02 | Phase 3 | Pending |
 | MOD-03 | Phase 3 | Pending |
 | MOD-04 | Phase 3 | Pending |
 | UI-05 | Phase 3 | Pending |
 | MET-02 | Phase 3 | Pending |
-| QA-03 | Phase 4 | Pending |
-| QA-04 | Phase 4 | Pending |
-| UI-06 | Phase 4 | Pending |
-| BAT-01 | Phase 4 | Pending |
-| BAT-02 | Phase 4 | Pending |
-| HYB-01 | Phase 5 | Pending |
-| HYB-02 | Phase 5 | Pending |
-| HYB-03 | Phase 5 | Pending |
-| HYB-04 | Phase 5 | Pending |
-| HYB-05 | Phase 5 | Pending |
-| MET-03 | Phase 5 | Pending |
-| UI-07 | Phase 5 | Pending |
+| HYB-01 | Phase 4 | Pending |
+| HYB-02 | Phase 4 | Pending |
+| HYB-03 | Phase 4 | Pending |
+| HYB-04 | Phase 4 | Pending |
+| HYB-05 | Phase 4 | Pending |
+| MET-03 | Phase 4 | Pending |
+| UI-07 | Phase 4 | Pending |
+| QA-03 | Phase 5 | Pending |
+| QA-04 | Phase 5 | Pending |
+| UI-06 | Phase 5 | Pending |
+| BAT-01 | Phase 5 | Pending |
+| BAT-02 | Phase 5 | Pending |
 | TRN-01 | Phase 6 | Pending |
 | TRN-02 | Phase 6 | Pending |
 | TRN-03 | Phase 6 | Pending |
@@ -259,6 +269,7 @@ Deferred beyond the current roadmap (Phase 8 items above may also move here).
 | TRN-05 | Phase 6 | Pending |
 | TRN-06 | Phase 6 | Pending |
 | TRN-07 | Phase 6 | Pending |
+| TRN-08 | Phase 6 | Pending |
 | MET-04 | Phase 6 | Pending |
 | UI-08 | Phase 6 | Pending |
 | REL-01 | Phase 7 | Pending |
@@ -274,8 +285,8 @@ Deferred beyond the current roadmap (Phase 8 items above may also move here).
 | XPL-06 | Phase 8 | Deferred |
 
 **Coverage:**
-- v1 requirements: 81 total (75 active in Phases 1-7, 6 deferred in Phase 8)
-- Mapped to phases: 77
+- v1 requirements: 85 total (79 active in Phases 1-7, 6 deferred in Phase 8)
+- Mapped to phases: 85
 - Unmapped: 0
 
 ### Source intel to requirement IDs
@@ -297,4 +308,4 @@ Deferred beyond the current roadmap (Phase 8 items above may also move here).
 
 ---
 *Requirements defined: 2026-12-11*
-*Last updated: 2026-12-11 after explore session (restoration priorities: VIS-06, INF-06, INF-07, QA-05 added; INF-04 secondary)*
+*Last updated: 2026-12-13 after spike review: DEC-007..010 applied (READ-01..03 and TRN-08 added; INF-06, QA-05, HYB-02, TRN-01, BAT-01 rewritten; HybridComposite is Phase 4, the unattended gate Phase 5)*

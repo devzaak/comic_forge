@@ -2,9 +2,9 @@
 
 ## Overview
 
-ComicForge goes from an empty repo to a Windows x64 v1 that restores a batch of 10 vintage comic issues unattended into `.cbz` files readable on iPad and Kindle (DEC-006). Phase 1 builds the core engine (stack check, storage model, archives, geometry, bounded queue, CLI). Phase 2 puts a thin Avalonia UI on it (DEC-005). Phase 3 adds ONNX restoration, model management and device profiles. Phase 4 proves the unattended 10-issue gate with QA triage. Phases 5 and 6 add HybridComposite and local translation. Phase 7 delivers the Windows release, installer and clean uninstall. Phase 8 (macOS, win-arm64, CoreML) is deferred by user scope decision and may move to v2; code stays portable so it is verification work, not a rewrite.
+ComicForge goes from an empty repo to a Windows x64 v1 that restores a batch of 10 vintage comic issues unattended into `.cbz` files readable on iPad and Kindle (DEC-006). Phase 1 builds the core engine (stack check, storage model, archives, geometry, bounded queue, CLI). Phase 2 puts a thin Avalonia UI on it (DEC-005). Phase 3 adds the Lanczos upscale, the local reading stage and legibility gate, model management and device profiles. Phase 4 adds HybridComposite (Italian art under the Yugoslavian lettering), and Phase 5 proves the unattended 10-issue gate over both modes with QA triage (DEC-010). Phase 6 adds local translation. Phase 7 delivers the Windows release, installer and clean uninstall. Phase 8 (macOS, win-arm64, CoreML) is deferred by user scope decision and may move to v2; code stays portable so it is verification work, not a rewrite.
 
-Locked decisions DEC-001..DEC-006 are in `.planning/PROJECT.md`. Granularity: no `config.json` existed, so `standard` was assumed; seven active phases plus one deferred phase is above the 4-6 baseline because DEC-005 forces the UI into its own early phase and DEC-006 needs a dedicated gate phase. If fewer phases are wanted, the first fold candidate is Phase 4 into Phase 3.
+Locked decisions DEC-001..DEC-006 are in `.planning/PROJECT.md`. Granularity: no `config.json` existed, so `standard` was assumed; seven active phases plus one deferred phase is above the 4-6 baseline because DEC-005 forces the UI into its own early phase and DEC-006 needs a dedicated gate phase. If fewer phases are wanted, the first fold candidate is Phase 5 into Phase 4.
 
 ## Cross-Cutting Constraints (apply to every phase)
 
@@ -29,9 +29,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [ ] **Phase 1: Core Engine** - Stack check, storage model, archive I/O, geometry, DirectRestore baseline, bounded resumable queue, CLI `restore`, QA report
 - [ ] **Phase 2: Thin Desktop UI** - Minimal Avalonia queue/config UI over the Phase 1 engine, exposing only built capabilities
-- [ ] **Phase 3: ONNX Restoration, Models & Device Profiles** - Tiled ONNX halftone removal, EP selection, verified model downloads, archival/ipad/kindle profiles, model manager UI
-- [ ] **Phase 4: Unattended Batch & QA Triage** - 10-issue unattended run, flagged-page threshold, QA review UI, device readability sign-off
-- [ ] **Phase 5: HybridComposite** - Panel matching against Italian masters, homography fallback, text compositing, ONNX inpainting, mode toggle
+- [ ] **Phase 3: Upscale, Reading, Models & Device Profiles** - Lanczos per-page upscale (learned SR optional, gated), local VLM reading + dictionary, legibility gate, EP selection, verified model downloads, archival/ipad/kindle profiles, model manager UI
+- [ ] **Phase 4: HybridComposite** - Page pairing and panel matching against Italian masters, homography + dense flow alignment, fallback, text compositing, ONNX inpainting, mode toggle
+- [ ] **Phase 5: Unattended Batch & QA Triage** - 10-issue unattended run over both modes, flagged-page threshold, QA review UI, device readability sign-off
 - [ ] **Phase 6: Local OCR & Translation** - OCR, local translation (it->hr, it->en, hr/sr->en), glossary, JSON contract, typesetting, translation settings UI
 - [ ] **Phase 7: Windows Release & Clean Uninstall** - Windows x64 release build, installer/uninstaller, in-app cleanup, docs, reproducible sample run
 - [ ] **Phase 8: Cross-Platform Hardening (Deferred)** - macOS arm64/x64, win-arm64, CoreML EP, macOS packaging and cleanup; may become v2
@@ -62,22 +62,35 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: TBD
 **UI hint**: yes
 
-### Phase 3: ONNX Restoration, Models & Device Profiles
-**Goal**: Restoration uses local ONNX models with verified downloads and tiled inference, and the user can produce distinct archival, iPad and Kindle outputs.
+### Phase 3: Upscale, Reading, Models & Device Profiles
+**Goal**: Pages are upscaled to distinct archival, iPad and Kindle outputs without losing legibility, every page gets a local transcript with per-word certainty that drives the legibility gate, and models come from verified downloads.
 **Depends on**: Phase 1, Phase 2
-**Requirements**: INF-01, INF-02, INF-03, INF-04, INF-05, INF-06, INF-07, QA-05, MOD-01, MOD-02, MOD-03, MOD-04, UI-05, MET-02
+**Requirements**: INF-01, INF-02, INF-03, INF-04, INF-05, INF-06, INF-07, QA-05, READ-01, READ-02, READ-03, MOD-01, MOD-02, MOD-03, MOD-04, UI-05, MET-02
 **Success Criteria** (what must be TRUE):
   1. User downloads a model from the manager (UI and CLI); it lands in `<ModelsDirectory>/<id>/<version>/` with an `.installed.json` receipt, a wrong-hash download is rejected and removed, and the user can move `ModelsDirectory` (e.g. to an external drive), see each model's SPDX license and delete one or all models.
-  2. Fidelity-first super-resolution + deblur upscales each page to its profile target with no invented glyphs and no OCR regression (QA-05); halftone removal is secondary and optional. A very large page runs in overlapping tiles with bounded peak memory and no visible seams (thresholds fixed at planning).
+  2. Each page is upscaled with Lanczos to its profile target with the factor chosen per page and no sharpening; an optional learned-SR stage, off by default, applies to a page only when QA-05 shows no word loss, else that page falls back to Lanczos. Halftone removal is secondary and optional. A very large page runs in overlapping tiles with bounded peak memory and no visible seams (thresholds fixed at planning).
+  2a. Every page gets a transcript from the local reader (Ollama VLM + diacritic-only dictionary, PP-OCRv6 fallback without Ollama) stored in the `.cbz` and `qa-report.json`, with per-word certainty from augmented reads; on the hand-transcribed GT pages word recall and diacritic recall meet the thresholds fixed at planning, and pages with too many uncertain words or a raw-vs-restored word loss are flagged.
   3. Execution provider `Auto` picks the best available of DirectML, CUDA and CPU and falls back to CPU automatically with the fallback recorded in diagnostics; the user can force an EP in the UI, and CoreML is not offered.
   4. User selects `archival`, `ipad` or `kindle` and gets three distinct outputs: iPad keeps subtle grays, Kindle avoids muddy gray blocks and keeps small Serbian/Croatian/Italian glyphs, archival preserves detail with minimal clipping.
   5. A tag-based Ollama manifest entry validates without `downloadUrls`/`sha256`, while any non-Ollama entry missing them is rejected.
 **Plans**: TBD
 **UI hint**: yes
 
-### Phase 4: Unattended Batch & QA Triage
-**Goal**: The DEC-006 gate holds for DirectRestore: 10 issues run unattended to `.cbz` with flagged pages under an agreed threshold, readable on iPad and Kindle.
+### Phase 4: HybridComposite
+**Goal**: A user can restore a Yugoslavian scan against its Italian master, getting aligned clean art with Yugoslavian text composited, and unreliable alignments fall back safely.
 **Depends on**: Phase 3
+**Requirements**: HYB-01, HYB-02, HYB-03, HYB-04, HYB-05, MET-03, UI-07
+**Success Criteria** (what must be TRUE):
+  1. User adds an Italian master path per item (the field exists only now), switches the mode to HybridComposite and gets a `.cbz` where matched panels use Italian art with the Yugoslavian dialogue/SFX composited on top.
+  2. Each matched panel is aligned by homography plus a dense residual flow (OpenCV DIS default) and records inlier ratio, reprojection error and residual misalignment in `qa-report.json`; a mismatched or cropped panel falls back to DirectRestore for that panel or page, is flagged, and the batch still completes.
+  3. On fixtures with differing page indexes between scan and master, pages are paired correctly, and ambiguous pairs are flagged rather than guessed.
+  4. ONNX inpainting removes text from Italian art on synthetic fixtures with smear proxies within the MET-03 thresholds fixed at planning.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 5: Unattended Batch & QA Triage
+**Goal**: The DEC-006 gate holds over both modes (HybridComposite where an Italian master exists, DirectRestore otherwise): 10 issues run unattended to `.cbz` with flagged pages under an agreed threshold, readable on iPad and Kindle.
+**Depends on**: Phase 4
 **Requirements**: QA-03, QA-04, UI-06, BAT-01, BAT-02
 **Success Criteria** (what must be TRUE):
   1. User runs a batch of 10 issues (their own scans at the `COMICFORGE_FIXTURES` path) from the input list to `.cbz`, with `ipad` and `kindle` profiles, via CLI and UI, with no intervention; a failing item does not stop the others.
@@ -88,28 +101,17 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: TBD
 **UI hint**: yes
 
-### Phase 5: HybridComposite
-**Goal**: A user can restore a Yugoslavian scan against its Italian master, getting aligned clean art with Yugoslavian text composited, and unreliable alignments fall back safely.
-**Depends on**: Phase 3, Phase 4
-**Requirements**: HYB-01, HYB-02, HYB-03, HYB-04, HYB-05, MET-03, UI-07
-**Success Criteria** (what must be TRUE):
-  1. User adds an Italian master path per item (the field exists only now), switches the mode to HybridComposite and gets a `.cbz` where matched panels use Italian art with the Yugoslavian dialogue/SFX composited on top.
-  2. Each matched panel records inlier ratio and reprojection error in `qa-report.json`; a mismatched or cropped panel falls back to DirectRestore for that panel or page, is flagged, and the batch still completes.
-  3. On fixtures with differing page indexes between scan and master, pages are paired correctly, and ambiguous pairs are flagged rather than guessed.
-  4. ONNX inpainting removes text from Italian art on synthetic fixtures with smear proxies within the MET-03 thresholds fixed at planning.
-**Plans**: TBD
-**UI hint**: yes
-
 ### Phase 6: Local OCR & Translation
 **Goal**: A user can optionally translate comic lettering locally between the DEC-003 pairs and get translated text typeset inside balloons.
-**Depends on**: Phase 3, Phase 5
-**Requirements**: TRN-01, TRN-02, TRN-03, TRN-04, TRN-05, TRN-06, TRN-07, MET-04, UI-08
+**Depends on**: Phase 3, Phase 4
+**Requirements**: TRN-01, TRN-02, TRN-03, TRN-04, TRN-05, TRN-06, TRN-07, TRN-08, MET-04, UI-08
 **Success Criteria** (what must be TRUE):
   1. User enables translation, picks a pair (it->hr, it->en or hr/sr->en) and a glossary file, and the run outputs a `.cbz` with translated text typeset inside balloons on inpainted art.
   2. OCR reads Č Ć Ž Š Đ and Italian text on synthetic lettering fixtures within the MET-04 error threshold, and low-confidence regions appear in `qa-report.json`.
   3. Model output validates against the five-field JSON contract and keeps glossary terms (Dylan Dog, Groucho, Sibil Browning) intact; invalid JSON is retried a bounded number of times, then flagged without failing the batch.
   4. Text that does not fit steps its font size down to the floor and, if it still overflows, is flagged as overflow in the QA report; balloons of the declared standard classes always fit.
   5. With Ollama or the model absent, the translation controls show why they are unavailable and non-translation runs are unaffected; a non-loopback endpoint is rejected.
+  6. The opt-in reprint look re-letters only gate-verified words, queues low-agreement balloons for review and keeps the original page; it is never on by default.
 **Plans**: TBD
 **UI hint**: yes
 
@@ -147,9 +149,9 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 (Phase 8 d
 |-------|----------------|--------|-----------|
 | 1. Core Engine | 0/TBD | Not started | - |
 | 2. Thin Desktop UI | 0/TBD | Not started | - |
-| 3. ONNX Restoration, Models & Device Profiles | 0/TBD | Not started | - |
-| 4. Unattended Batch & QA Triage | 0/TBD | Not started | - |
-| 5. HybridComposite | 0/TBD | Not started | - |
+| 3. Upscale, Reading, Models & Device Profiles | 0/TBD | Not started | - |
+| 4. HybridComposite | 0/TBD | Not started | - |
+| 5. Unattended Batch & QA Triage | 0/TBD | Not started | - |
 | 6. Local OCR & Translation | 0/TBD | Not started | - |
 | 7. Windows Release & Clean Uninstall | 0/TBD | Not started | - |
 | 8. Cross-Platform Hardening | 0/TBD | Deferred | - |
