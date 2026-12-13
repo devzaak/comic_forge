@@ -214,6 +214,7 @@ About 45 papers and tools reviewed, with sources in `006-lit-review/RESEARCH.md`
 | 009 synth-verify | INVALIDATED | Whole-issue glyph bank works (Š 102, Č 55, Ć 52, Ž 43, Đ 10), but render-and-compare cannot choose or verify words at 8 px cap height (AUROC 0.55) |
 | 007b grounded-correction | PARTIAL | A VLM choosing among the 8 reads plus dictionary variants (crop attached) helps a little: 3 models agreeing gives 88.7% recall, 151 wrong, 0 broken; diacritics 66/84 stay below 71 |
 | 010 glyph-reletter | PARTIAL | Re-lettering only verified words in the letterer's own (sharpened) glyphs prints almost no wrong words (1.6%) and reads as well as the original per balloon, but whole pages read worse (77-79% vs 85.6%): the read-back gate fails |
+| 011 hybrid-dense-align | VALIDATED | A dense residual field on top of the per-panel homography cuts the worst-10% misalignment by about 3x (0.72 to 0.23 HR px with RoMaV2) on 93 HR/IT page pairs; classical OpenCV DIS gets about 90% of that on CPU in 1.6 s/page |
 
 **008 notes (orchestrator review):**
 - **Synthetic, known truth:** one Lanczos instance scores 24.4 dB. Fusing 10 instances scores 32.8 dB and 50 score 36.4 dB, for all diacritics including Đ. Gains flatten at about 20 instances.
@@ -267,3 +268,12 @@ About 45 papers and tools reviewed, with sources in `006-lit-review/RESEARCH.md`
 - **Product:** do not make re-lettering a restoration default. Keep the selection, the template-DP geometry and the RL prototypes for an opt-in "clean reprint" preview and for Phase 6 translation lettering in the letterer's own hand.
 - **If retried:** match ink darkness per word, add paper grain to the fill, re-letter whole lines or balloons, and judge by crop read-back or several page reads (one page read is noisy: a JPEG-q90 re-encode moves single pages by 7-9 words).
 - **Cost:** 2-3 s/page on CPU, on top of the 007a reads and the once-per-issue 009 bank.
+
+**011 notes (orchestrator review):**
+- **Alignment is solved well enough for HybridComposite.** Per-panel homography leaves a 90th-percentile tile shift of 0.72 HR px. A dense residual field brings it to 0.23 (RoMaV2), 0.23 (RoMa v1), 0.28 (OpenCV DIS) or 0.29 (LightGlue+ALIKED) HR px. It holds on 89-92 of 93 pages.
+- **Ship DIS first.** DIS is in OpenCvSharp5, runs on CPU in 1.6 s/page, needs no model and no VRAM, and has no licence question. RoMa is the optional quality arm (5-8 s/page, 7-8 GB peak VRAM).
+- **ONNX/DirectML:** DISK and LightGlue export and run on DirectML. ALIKED (`DeformConv`) and RoMa v1 (`linalg_cholesky`) do not export to a runnable graph. RoMaV2 exports, but ORT rejects the graph (bf16 autocast; disabling it was not tried).
+- **Licences:** RoMa v1 MIT, LightGlue and DISK Apache-2.0, ALIKED BSD-3. RoMaV2's DINOv3 backbone is under the custom DINOv3 License and needs a legal read before shipping. SuperPoint was not used.
+- **New code:** no earlier spike paired HR and IT pages. 011 adds page pairing and IT panel tracing (447 panels on 93 pages); the failure cases are listed in its README.
+- **Roadmap:** this de-risks HYB-02 alignment for Phase 5. The HybridComposite priority decision is still yours.
+- **Interruption:** the machine rebooted mid-spike (about 23:30); the worker resumed and re-downloaded its models.
